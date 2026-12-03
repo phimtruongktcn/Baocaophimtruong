@@ -87,18 +87,26 @@ function goToPage2() {
   const selectedProgram = programRadio.value;
   const isMorning = selectedProgram === "Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H";
   const isNoon = selectedProgram === "Bản tin trưa - Người đưa tin 24H";
+  const isTinNhanh = selectedProgram === "Tin nhanh 24H";
 
   document.getElementById('form-page-1').classList.add('hidden');
   document.getElementById('form-page-2').classList.remove('hidden');
 
   const matrixSection = document.getElementById('page2-matrix-section');
+  const tinNhanhSection = document.getElementById('page2-tinnhanh-section');
   const otherSection = document.getElementById('page2-other-placeholder');
+
+  // Ẩn tất cả section trang 2 trước khi bật đúng nhánh
+  matrixSection.classList.add('hidden');
+  tinNhanhSection.classList.add('hidden');
+  otherSection.classList.add('hidden');
+  document.getElementById('finalSummaryMain').removeAttribute('required');
+  document.getElementById('finalSummaryTinNhanh').removeAttribute('required');
+  document.getElementById('finalSummaryOther').removeAttribute('required');
 
   if (isMorning || isNoon) {
     matrixSection.classList.remove('hidden');
-    otherSection.classList.add('hidden');
     document.getElementById('finalSummaryMain').setAttribute('required', 'true');
-    document.getElementById('finalSummaryOther').removeAttribute('required');
 
     if (isMorning) {
       // Trang 2.1: Ca trực sáng
@@ -117,11 +125,15 @@ function goToPage2() {
       buildMatrixTable('matrix-file-body', 'fileMatrix', NOON_PROGRAMS);
       buildMatrixTable('matrix-kb-body', 'kbMatrix', NOON_PROGRAMS);
     }
+  } else if (isTinNhanh) {
+    // Trang 2.3: Tin nhanh 24H
+    tinNhanhSection.classList.remove('hidden');
+    document.getElementById('page2-badge').innerText = "Trang 2.3 / 2 — Tin nhanh 24H";
+    document.getElementById('finalSummaryTinNhanh').setAttribute('required', 'true');
   } else {
-    matrixSection.classList.add('hidden');
+    // Các ca còn lại (Thời sự, Khác...)
     otherSection.classList.remove('hidden');
     document.getElementById('page2-badge').innerText = "Trang 2 / 2 — Báo cáo chi tiết ca trực";
-    document.getElementById('finalSummaryMain').removeAttribute('required');
     document.getElementById('finalSummaryOther').setAttribute('required', 'true');
   }
 
@@ -220,6 +232,7 @@ document.getElementById('reportForm').addEventListener('submit', function(e) {
 
   const isMorningOrNoon = (selectedProgram === "Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H") ||
                           (selectedProgram === "Bản tin trưa - Người đưa tin 24H");
+  const isTinNhanh = (selectedProgram === "Tin nhanh 24H");
 
   let fileTime = '';
   let scriptTime = '';
@@ -229,9 +242,15 @@ document.getElementById('reportForm').addEventListener('submit', function(e) {
   if (isMorningOrNoon) {
     fileTime = collectMatrixData('fileMatrix');
     scriptTime = collectMatrixData('kbMatrix');
-    const ratingEl = document.querySelector('input[name="ratingGroupA"]:checked');
+    const ratingEl = document.querySelector('input[name="ratingMatrix"]:checked');
     rating = ratingEl ? ratingEl.value : '';
     finalReport = document.getElementById('finalSummaryMain').value.trim();
+  } else if (isTinNhanh) {
+    fileTime = document.getElementById('tnFileTime').value;
+    scriptTime = document.getElementById('tnScriptTime').value;
+    const ratingEl = document.querySelector('input[name="ratingTinNhanh"]:checked');
+    rating = ratingEl ? ratingEl.value : '';
+    finalReport = document.getElementById('finalSummaryTinNhanh').value.trim();
   } else {
     finalReport = document.getElementById('finalSummaryOther').value.trim();
   }
