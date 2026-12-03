@@ -58,7 +58,7 @@
 
     .other-input { margin-top: 6px; padding: 8px 10px !important; font-size: 14px !important; }
 
-    /* Matrix Table cho Trang 2 */
+    /* Matrix Table cho Trang 2.1 & 2.2 */
     .matrix-wrap { overflow-x: auto; margin-top: 8px; }
     .matrix-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 340px; }
     .matrix-table th {
@@ -236,7 +236,7 @@
       <div id="form-page-2" class="hidden">
         <div class="step-badge" id="page2-badge">Trang 2 / 2 — Báo cáo chi tiết theo ca trực</div>
 
-        <!-- FORM CHI TIẾT (Tự động đổi nội dung Sáng / Trưa) -->
+        <!-- TRANG 2.1 & 2.2: CA SÁNG / CA TRƯA (Dạng bảng lưới) -->
         <div id="page2-matrix-section" class="hidden">
           <!-- Mục 1: Thời gian nhận file -->
           <div class="card" id="card-file">
@@ -281,7 +281,7 @@
           </div>
 
           <!-- Mục 3: Đánh giá tiến độ -->
-          <div class="card" id="card-rating">
+          <div class="card">
             <label class="title">3. Đánh giá chung thời gian nhận file và kịch bản sớm hay muộn, có ảnh hưởng tiến độ thực hiện công việc không.</label>
             <div class="note" style="font-style: normal; background:#f8fafc; padding:10px; border-radius:8px;">
               <div><b>Mức 1:</b> Muộn, ảnh hưởng trực tiếp, phải việc xử lý trên sóng</div>
@@ -291,22 +291,66 @@
               <div style="font-style: italic; margin-top:4px;">Ghi chú: Bỏ qua mục này đối với vị trí Quay phim</div>
             </div>
             <div class="rating-row">
-              <label class="rating-btn"><input type="radio" name="ratingGroupA" value="Mức 1"><span>1 ⭐</span></label>
-              <label class="rating-btn"><input type="radio" name="ratingGroupA" value="Mức 2"><span>2 ⭐</span></label>
-              <label class="rating-btn"><input type="radio" name="ratingGroupA" value="Mức 3"><span>3 ⭐</span></label>
-              <label class="rating-btn"><input type="radio" name="ratingGroupA" value="Mức 4"><span>4 ⭐</span></label>
+              <label class="rating-btn"><input type="radio" name="ratingMatrix" value="Mức 1"><span>1 ⭐</span></label>
+              <label class="rating-btn"><input type="radio" name="ratingMatrix" value="Mức 2"><span>2 ⭐</span></label>
+              <label class="rating-btn"><input type="radio" name="ratingMatrix" value="Mức 3"><span>3 ⭐</span></label>
+              <label class="rating-btn"><input type="radio" name="ratingMatrix" value="Mức 4"><span>4 ⭐</span></label>
             </div>
           </div>
 
           <!-- Mục 4: Báo cáo toàn ca -->
-          <div class="card" id="card-final-summary">
+          <div class="card">
             <label class="title">4. Báo cáo tình trạng thiết bị và tình hình thực hiện toàn bộ ca trực. <span class="req">*</span></label>
             <div class="note">(Nếu không có vấn đề gì đặc biệt, ghi "bình thường"; nếu có sự cố hay vướng mắc, lưu ý, đề nghị người báo cáo ghi rõ chi tiết)</div>
             <textarea id="finalSummaryMain" rows="3" placeholder="Nhập bình thường hoặc ghi rõ chi tiết..."></textarea>
           </div>
         </div>
 
-        <!-- KHUNG CHỜ CHO CÁC CA KHÁC (Tin nhanh 24H, Thời sự, Khác...) -->
+        <!-- TRANG 2.3: TIN NHANH 24H (Người dùng tự nhập giờ) -->
+        <div id="page2-tinnhanh-section" class="hidden">
+          <!-- Mục 1 -->
+          <div class="card">
+            <label class="title">1. Thời gian nhận được file chương trình Tin nhanh 24H</label>
+            <div class="note">Ghi chú: Bỏ qua mục này đối với vị trí Kỹ thuật âm thanh - ánh sáng và Quay phim</div>
+            <div style="font-size: 13px; color: #4b5563; margin-bottom: 6px;">Giờ</div>
+            <input type="time" id="tnFileTime">
+          </div>
+
+          <!-- Mục 2 -->
+          <div class="card">
+            <label class="title">2. Thời gian nhận được kịch bản chương trình Tin nhanh 24H</label>
+            <div class="note">Ghi chú: Bỏ qua mục này đối với vị trí Quay phim</div>
+            <div style="font-size: 13px; color: #4b5563; margin-bottom: 6px;">Giờ</div>
+            <input type="time" id="tnScriptTime">
+          </div>
+
+          <!-- Mục 3 -->
+          <div class="card">
+            <label class="title">3. Đánh giá chung thời gian nhận file và kịch bản sớm hay muộn, có ảnh hưởng tiến độ thực hiện công việc không.</label>
+            <div class="note" style="font-style: normal; background:#f8fafc; padding:10px; border-radius:8px;">
+              <div><b>Mức 1:</b> Muộn, ảnh hưởng trực tiếp, phải việc xử lý trên sóng</div>
+              <div><b>Mức 2:</b> Muộn nhưng kịp xử lý sát giờ lên sóng</div>
+              <div><b>Mức 3:</b> Bình thường, đủ thời gian thao tác</div>
+              <div><b>Mức 4:</b> Sớm, đủ thời gian thao tác và kiểm tra trọn vẹn các file, kịch bản</div>
+              <div style="font-style: italic; margin-top:4px;">Ghi chú: Bỏ qua mục này đối với vị trí Quay phim</div>
+            </div>
+            <div class="rating-row">
+              <label class="rating-btn"><input type="radio" name="ratingTinNhanh" value="Mức 1"><span>1 ⭐</span></label>
+              <label class="rating-btn"><input type="radio" name="ratingTinNhanh" value="Mức 2"><span>2 ⭐</span></label>
+              <label class="rating-btn"><input type="radio" name="ratingTinNhanh" value="Mức 3"><span>3 ⭐</span></label>
+              <label class="rating-btn"><input type="radio" name="ratingTinNhanh" value="Mức 4"><span>4 ⭐</span></label>
+            </div>
+          </div>
+
+          <!-- Mục 4 -->
+          <div class="card">
+            <label class="title">4. Báo cáo tình trạng thiết bị và tình hình thực hiện toàn bộ ca trực. <span class="req">*</span></label>
+            <div class="note">(Nếu không có vấn đề gì đặc biệt, ghi "bình thường"; nếu có sự cố hay vướng mắc, lưu ý, đề nghị người báo cáo ghi rõ chi tiết)</div>
+            <textarea id="finalSummaryTinNhanh" rows="3" placeholder="Nhập bình thường hoặc ghi rõ chi tiết..."></textarea>
+          </div>
+        </div>
+
+        <!-- KHUNG CHỜ CHO CÁC CA KHÁC (Thời sự, Khác...) -->
         <div id="page2-other-placeholder" class="card hidden">
           <label class="title">Báo cáo tình trạng thiết bị và tình hình thực hiện toàn bộ ca trực <span class="req">*</span></label>
           <div class="note">(Nếu không có vấn đề gì đặc biệt, ghi "bình thường"; nếu có sự cố hay vướng mắc, lưu ý, đề nghị người báo cáo ghi rõ chi tiết)</div>
@@ -372,6 +416,6 @@
     </button>
   </div>
 
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>
