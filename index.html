@@ -87,7 +87,7 @@
       text-align: left; font-weight: 600; color: #1e293b; width: 28%; padding-left: 4px;
     }
 
-    /* Ô checkbox tùy chỉnh màu theo từng cột mức độ trễ */
+    /* Ô chọn tùy chỉnh màu theo từng cột mức độ trễ (Chọn 1 ô/hàng + bấm lại để bỏ) */
     .matrix-cb {
       appearance: none;
       -webkit-appearance: none;
@@ -576,7 +576,6 @@
       return `${yyyy}-${mm}-${dd}`;
     }
 
-    // Chuẩn hóa ngày từ báo cáo (hỗ trợ cả id timestamp và chuỗi timestamp kiểu vi-VN dd/mm/yyyy)
     function extractReportDateYYYYMMDD(r) {
       if (r.id && !isNaN(Number(r.id)) && Number(r.id) > 1600000000000) {
         const d = new Date(Number(r.id));
@@ -613,12 +612,23 @@
       renderReports();
     }
 
+    // Xử lý chọn duy nhất 1 ô trên mỗi hàng (bấm ô khác trên cùng hàng -> tắt ô cũ; bấm lại ô đang tích -> bỏ chọn)
+    function handleSingleSelectPerRow(currentCb) {
+      const tr = currentCb.closest('tr');
+      if (!tr) return;
+      if (currentCb.checked) {
+        tr.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          if (cb !== currentCb) cb.checked = false;
+        });
+      }
+    }
+
     function buildMatrixTable(tbodyId, prefix, programList) {
       const tbody = document.getElementById(tbodyId);
       if (!tbody) return;
       tbody.innerHTML = programList.map((prog) => {
         const cells = TIME_SLOTS.map((slot, cIdx) => 
-          `<td><input type="checkbox" class="matrix-cb slot-${cIdx}" name="${prefix}" data-prog="${prog}" value="${slot}"></td>`
+          `<td><input type="checkbox" class="matrix-cb slot-${cIdx}" name="${prefix}" data-prog="${prog}" value="${slot}" onchange="handleSingleSelectPerRow(this)"></td>`
         ).join('');
         return `<tr><td>${prog}</td>${cells}</tr>`;
       }).join('');
@@ -679,7 +689,6 @@
       const mm = String(now.getMinutes()).padStart(2, '0');
       document.getElementById('shiftTime').value = `${hh}:${mm}`;
       
-      // Mặc định ô lọc ngày chọn Hôm nay
       document.getElementById('filterDate').value = getTodayDateString();
 
       fetchCloudData(false);
@@ -1017,12 +1026,10 @@
       document.getElementById('totalCount').innerText = cloudReports.length;
 
       currentFilteredReports = cloudReports.filter(r => {
-        // 1. Lọc theo ngày
         if (filterDate) {
           const rDate = extractReportDateYYYYMMDD(r);
           if (rDate && rDate !== filterDate) return false;
         }
-        // 2. Lọc theo ca trực
         if (filterProgram !== 'ALL') {
           if (filterProgram === 'OTHER') {
             if (FIXED_PROGRAMS.includes(r.program)) return false;
@@ -1030,7 +1037,6 @@
             if (r.program !== filterProgram) return false;
           }
         }
-        // 3. Lọc theo sự cố / Mức 1-2 / Không ổn định
         if (onlyIssueAndLate && !isReportUrgentOrLate(r)) {
           return false;
         }
