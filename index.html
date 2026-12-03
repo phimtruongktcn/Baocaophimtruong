@@ -72,7 +72,6 @@
       width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;
     }
 
-    /* Rating 1-4 theo màu mức độ nghiêm trọng (Tương thích mọi trình duyệt) */
     .rating-row { display: flex; gap: 8px; margin-top: 10px; }
     .rating-btn {
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -101,7 +100,7 @@
       transition: 0.2s;
     }
     .btn-primary { background: var(--primary); color: white; }
-    .btn-primary:active { opacity: 0.9; transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-success { background: var(--success); color: white; margin-bottom: 10px; }
     .btn-outline { background: white; border: 1.5px solid var(--primary); color: var(--primary); }
     .btn-sm {
@@ -242,7 +241,6 @@
       <div id="form-page-2" class="hidden">
         <div class="step-badge" id="page2-badge">Trang 2 / 2 — Báo cáo chi tiết theo ca trực</div>
 
-        <!-- TRANG 2.1, 2.2, 2.4: CA SÁNG / CA TRƯA / THỜI SỰ -->
         <div id="page2-matrix-section" class="hidden">
           <div class="card" id="card-file">
             <label class="title" id="title-file">1. Thời gian nhận được file ca trực sáng</label>
@@ -293,11 +291,11 @@
               <div><b style="color:#16a34a;">■ Mức 4 (Xanh lá):</b> Sớm, đủ thời gian thao tác và kiểm tra trọn vẹn các file, kịch bản</div>
               <div style="font-style: italic; margin-top:4px; color:#4b5563;">Ghi chú: Bỏ qua mục này đối với vị trí Quay phim</div>
             </div>
-            <div class="rating-row" id="rating-group-matrix">
-              <label class="rating-btn lv-1" onclick="selectRating(this, 'ratingMatrix')"><input type="radio" name="ratingMatrix" value="Mức 1"><span>Mức 1</span><small>Muộn (Lỗi)</small></label>
-              <label class="rating-btn lv-2" onclick="selectRating(this, 'ratingMatrix')"><input type="radio" name="ratingMatrix" value="Mức 2"><span>Mức 2</span><small>Muộn (Kịp)</small></label>
-              <label class="rating-btn lv-3" onclick="selectRating(this, 'ratingMatrix')"><input type="radio" name="ratingMatrix" value="Mức 3"><span>Mức 3</span><small>Bình thường</small></label>
-              <label class="rating-btn lv-4" onclick="selectRating(this, 'ratingMatrix')"><input type="radio" name="ratingMatrix" value="Mức 4"><span>Mức 4</span><small>Sớm</small></label>
+            <div class="rating-row">
+              <label class="rating-btn lv-1" onclick="selectRating(this)"><input type="radio" name="ratingMatrix" value="Mức 1"><span>Mức 1</span><small>Muộn (Lỗi)</small></label>
+              <label class="rating-btn lv-2" onclick="selectRating(this)"><input type="radio" name="ratingMatrix" value="Mức 2"><span>Mức 2</span><small>Muộn (Kịp)</small></label>
+              <label class="rating-btn lv-3" onclick="selectRating(this)"><input type="radio" name="ratingMatrix" value="Mức 3"><span>Mức 3</span><small>Bình thường</small></label>
+              <label class="rating-btn lv-4" onclick="selectRating(this)"><input type="radio" name="ratingMatrix" value="Mức 4"><span>Mức 4</span><small>Sớm</small></label>
             </div>
           </div>
 
@@ -308,7 +306,6 @@
           </div>
         </div>
 
-        <!-- TRANG 2.3: TIN NHANH 24H -->
         <div id="page2-tinnhanh-section" class="hidden">
           <div class="card">
             <label class="title">1. Thời gian nhận được file chương trình Tin nhanh 24H</label>
@@ -333,11 +330,11 @@
               <div><b style="color:#16a34a;">■ Mức 4 (Xanh lá):</b> Sớm, đủ thời gian thao tác và kiểm tra trọn vẹn các file, kịch bản</div>
               <div style="font-style: italic; margin-top:4px; color:#4b5563;">Ghi chú: Bỏ qua mục này đối với vị trí Quay phim</div>
             </div>
-            <div class="rating-row" id="rating-group-tn">
-              <label class="rating-btn lv-1" onclick="selectRating(this, 'ratingTinNhanh')"><input type="radio" name="ratingTinNhanh" value="Mức 1"><span>Mức 1</span><small>Muộn (Lỗi)</small></label>
-              <label class="rating-btn lv-2" onclick="selectRating(this, 'ratingTinNhanh')"><input type="radio" name="ratingTinNhanh" value="Mức 2"><span>Mức 2</span><small>Muộn (Kịp)</small></label>
-              <label class="rating-btn lv-3" onclick="selectRating(this, 'ratingTinNhanh')"><input type="radio" name="ratingTinNhanh" value="Mức 3"><span>Mức 3</span><small>Bình thường</small></label>
-              <label class="rating-btn lv-4" onclick="selectRating(this, 'ratingTinNhanh')"><input type="radio" name="ratingTinNhanh" value="Mức 4"><span>Mức 4</span><small>Sớm</small></label>
+            <div class="rating-row">
+              <label class="rating-btn lv-1" onclick="selectRating(this)"><input type="radio" name="ratingTinNhanh" value="Mức 1"><span>Mức 1</span><small>Muộn (Lỗi)</small></label>
+              <label class="rating-btn lv-2" onclick="selectRating(this)"><input type="radio" name="ratingTinNhanh" value="Mức 2"><span>Mức 2</span><small>Muộn (Kịp)</small></label>
+              <label class="rating-btn lv-3" onclick="selectRating(this)"><input type="radio" name="ratingTinNhanh" value="Mức 3"><span>Mức 3</span><small>Bình thường</small></label>
+              <label class="rating-btn lv-4" onclick="selectRating(this)"><input type="radio" name="ratingTinNhanh" value="Mức 4"><span>Mức 4</span><small>Sớm</small></label>
             </div>
           </div>
 
@@ -348,7 +345,6 @@
           </div>
         </div>
 
-        <!-- KHUNG CHỜ CHO MỤC KHÁC -->
         <div id="page2-other-placeholder" class="card hidden">
           <label class="title">Báo cáo tình trạng thiết bị và tình hình thực hiện toàn bộ ca trực <span class="req">*</span></label>
           <div class="note">(Nếu không có vấn đề gì đặc biệt, ghi "bình thường"; nếu có sự cố hay vướng mắc, lưu ý, đề nghị người báo cáo ghi rõ chi tiết)</div>
@@ -357,7 +353,7 @@
 
         <div class="btn-row">
           <button type="button" class="btn btn-outline" style="flex: 1;" onclick="backToPage1()">⬅ QUAY LẠI</button>
-          <button type="submit" class="btn btn-primary" style="flex: 2;">GỬI BÁO CÁO</button>
+          <button type="submit" id="btnSubmitReport" class="btn btn-primary" style="flex: 2;">GỬI BÁO CÁO</button>
         </div>
       </div>
 
@@ -370,32 +366,32 @@
       <h3 style="margin-top:0;">Khu Vực Quản Lý Ekip</h3>
       <p style="font-size: 13px; color: #6b7280;">Nhập mã PIN đạo diễn / trưởng ekip</p>
       <input type="password" id="adminPin" inputmode="numeric" placeholder="Nhập mã PIN..." style="text-align: center; font-size: 20px; letter-spacing: 4px; margin-bottom: 12px;">
-      <button type="button" class="btn btn-primary" onclick="unlockAdmin()">MỞ BẢNG ĐIỀU KHIỂN</button>
+      <button type="button" id="btnUnlock" class="btn btn-primary" onclick="unlockAdmin()">MỞ BẢNG ĐIỀU KHIỂN</button>
     </div>
 
     <div id="admin-content" class="hidden">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap: 6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap: 6px; flex-wrap: wrap;">
           <strong style="font-size: 15px;">Tổng hợp (<span id="totalCount">0</span> lượt)</strong>
           <div style="display:flex; gap: 6px;">
+            <button type="button" class="btn-sm" onclick="fetchCloudData(true)">🔄 Làm mới</button>
             <button type="button" class="btn-sm" onclick="toggleChangePin()">🔑 Đổi PIN</button>
             <button type="button" class="btn-sm" onclick="requestNotifPermission()">🔔 Thông báo</button>
           </div>
         </div>
 
         <div id="change-pin-box" class="hidden" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px;">
-          <div style="font-weight:600; font-size:13px; margin-bottom:8px; color:#0b2447;">Đổi mã PIN Quản lý</div>
+          <div style="font-weight:600; font-size:13px; margin-bottom:8px; color:#0b2447;">Đổi mã PIN Quản lý (Đồng bộ mọi máy)</div>
           <input type="password" id="oldPinInput" inputmode="numeric" placeholder="Mã PIN hiện tại..." style="margin-bottom:8px; padding:9px; font-size:14px;">
           <input type="password" id="newPinInput" inputmode="numeric" placeholder="Mã PIN mới (tối thiểu 4 số)..." style="margin-bottom:8px; padding:9px; font-size:14px;">
           <input type="password" id="confirmPinInput" inputmode="numeric" placeholder="Nhập lại mã PIN mới..." style="margin-bottom:10px; padding:9px; font-size:14px;">
           <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-primary" style="padding:10px; font-size:14px;" onclick="saveNewPin()">Lưu PIN mới</button>
+            <button type="button" id="btnSavePin" class="btn btn-primary" style="padding:10px; font-size:14px;" onclick="saveNewPin()">Lưu PIN mới</button>
             <button type="button" class="btn btn-outline" style="padding:10px; font-size:14px;" onclick="toggleChangePin()">Hủy</button>
           </div>
         </div>
 
         <button type="button" class="btn btn-success" onclick="exportToExcel()">📥 XUẤT FILE EXCEL (.CSV)</button>
-        <button type="button" class="btn btn-outline" onclick="syncGoogleSheets()">☁️ ĐẨY DỮ LIỆU SANG GOOGLE SHEETS</button>
       </div>
 
       <div id="reportList"></div>
@@ -415,7 +411,13 @@
   </div>
 
   <script>
-    // Tự động gỡ bỏ Service Worker cũ đang kẹt cache
+    // DÁN LINK WEB APP GOOGLE APPS SCRIPT VÀO DÒNG DƯỚI ĐÂY:
+    const API_URL = "https://script.google.com/macros/s/AKfycbwwkmqveBe7TjY1IRALAfbJMxvOkJJkpx9QvNK9lR5C4x8LsxOc1OiM1tgxtxbQrJjUnw/exec";
+
+    let cloudReports = [];
+    let cloudPin = localStorage.getItem('thvl_admin_pin') || '1234';
+    let lastKnownAlertId = localStorage.getItem('thvl_last_alert_id') || '';
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(registrations) {
         for (let registration of registrations) {
@@ -424,35 +426,10 @@
       });
     }
 
-    function getSavedPin() {
-      return localStorage.getItem('thvl_admin_pin') || '1234';
-    }
-
-    const MORNING_PROGRAMS = [
-      "Chào buổi sáng",
-      "Nhịp sống thể thao",
-      "Người đưa tin 24H trong nước",
-      "Người đưa tin 24H quốc tế"
-    ];
-
-    const NOON_PROGRAMS = [
-      "Bản tin trưa",
-      "Người đưa tin 24H trong nước",
-      "Người đưa tin 24H quốc tế"
-    ];
-
-    const THOI_SU_PROGRAMS = [
-      "Tin trong nước",
-      "Tin quốc tế"
-    ];
-
-    const TIME_SLOTS = [
-      "Trước 30-20 phút",
-      "Trước 20-10 phút",
-      "Trước 10-5 phút",
-      "Trước 5-1 phút",
-      "Sau khi lên sóng"
-    ];
+    const MORNING_PROGRAMS = ["Chào buổi sáng", "Nhịp sống thể thao", "Người đưa tin 24H trong nước", "Người đưa tin 24H quốc tế"];
+    const NOON_PROGRAMS = ["Bản tin trưa", "Người đưa tin 24H trong nước", "Người đưa tin 24H quốc tế"];
+    const THOI_SU_PROGRAMS = ["Tin trong nước", "Tin quốc tế"];
+    const TIME_SLOTS = ["Trước 30-20 phút", "Trước 20-10 phút", "Trước 10-5 phút", "Trước 5-1 phút", "Sau khi lên sóng"];
 
     function buildMatrixTable(tbodyId, prefix, programList) {
       const tbody = document.getElementById(tbodyId);
@@ -465,7 +442,7 @@
       }).join('');
     }
 
-    function selectRating(labelEl, groupName) {
+    function selectRating(labelEl) {
       const parent = labelEl.parentElement;
       parent.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('selected'));
       labelEl.classList.add('selected');
@@ -473,12 +450,50 @@
       if (radio) radio.checked = true;
     }
 
+    // Tải dữ liệu chung từ đám mây
+    async function fetchCloudData(showAlert = false) {
+      if (!API_URL || API_URL.includes("DÁN_URL")) {
+        cloudReports = JSON.parse(localStorage.getItem('thvl_reports') || '[]');
+        renderReports();
+        return;
+      }
+      try {
+        const res = await fetch(`${API_URL}?action=getAll&t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status === "ok") {
+          cloudPin = String(data.pin || '1234');
+          localStorage.setItem('thvl_admin_pin', cloudPin);
+          cloudReports = data.reports || [];
+          localStorage.setItem('thvl_reports', JSON.stringify(cloudReports));
+          checkIncomingAlerts(cloudReports);
+          renderReports();
+          if (showAlert) alert('✅ Đã cập nhật dữ liệu mới nhất từ hệ thống!');
+        }
+      } catch (err) {
+        console.error(err);
+        cloudReports = JSON.parse(localStorage.getItem('thvl_reports') || '[]');
+        renderReports();
+      }
+    }
+
+    // Kiểm tra xem có báo cáo sự cố mới từ máy khác gửi lên không để báo động
+    function checkIncomingAlerts(reports) {
+      const latestAlert = reports.find(r => r.status === 'Không ổn định');
+      if (latestAlert && String(latestAlert.id) !== String(lastKnownAlertId)) {
+        lastKnownAlertId = String(latestAlert.id);
+        localStorage.setItem('thvl_last_alert_id', lastKnownAlertId);
+        triggerEmergencyAlert(latestAlert);
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       document.getElementById('shiftTime').value = `${hh}:${mm}`;
-      renderReports();
+      fetchCloudData(false);
+      // Tự động kiểm tra dữ liệu mới mỗi 30 giây
+      setInterval(() => fetchCloudData(false), 30000);
     });
 
     function toggleIssue(isError) {
@@ -589,18 +604,27 @@
       document.getElementById('tab-admin').classList.toggle('hidden', tab !== 'admin');
       document.getElementById('nav-form').classList.toggle('active', tab === 'form');
       document.getElementById('nav-admin').classList.toggle('active', tab === 'admin');
-      if (tab === 'admin') renderReports();
+      if (tab === 'admin') fetchCloudData(false);
     }
 
-    function unlockAdmin() {
-      const pin = document.getElementById('adminPin').value;
-      if (pin === getSavedPin()) {
+    async function unlockAdmin() {
+      const btn = document.getElementById('btnUnlock');
+      const pinInput = document.getElementById('adminPin').value.trim();
+      btn.disabled = true;
+      btn.innerText = "ĐANG KIỂM TRA...";
+
+      await fetchCloudData(false);
+
+      btn.disabled = false;
+      btn.innerText = "MỞ BẢNG ĐIỀU KHIỂN";
+
+      if (pinInput === cloudPin) {
         document.getElementById('admin-lock').classList.add('hidden');
         document.getElementById('admin-content').classList.remove('hidden');
         document.getElementById('adminPin').value = '';
         renderReports();
       } else {
-        alert('Sai mã PIN!');
+        alert('❌ Sai mã PIN!');
       }
     }
 
@@ -612,18 +636,36 @@
       document.getElementById('confirmPinInput').value = '';
     }
 
-    function saveNewPin() {
+    async function saveNewPin() {
       const oldPin = document.getElementById('oldPinInput').value.trim();
       const newPin = document.getElementById('newPinInput').value.trim();
       const confirmPin = document.getElementById('confirmPinInput').value.trim();
 
-      if (oldPin !== getSavedPin()) { alert('❌ Mã PIN hiện tại không đúng!'); return; }
+      if (oldPin !== cloudPin) { alert('❌ Mã PIN hiện tại không đúng!'); return; }
       if (newPin.length < 4) { alert('⚠️ Mã PIN mới phải có ít nhất 4 ký tự!'); return; }
       if (newPin !== confirmPin) { alert('❌ Nhập lại mã PIN mới chưa khớp!'); return; }
 
-      localStorage.setItem('thvl_admin_pin', newPin);
-      alert('✅ Đã đổi mã PIN quản lý thành công!');
-      toggleChangePin();
+      const btn = document.getElementById('btnSavePin');
+      btn.disabled = true;
+      btn.innerText = "Đang lưu...";
+
+      try {
+        if (API_URL && !API_URL.includes("DÁN_URL")) {
+          await fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "changePin", newPin: newPin })
+          });
+        }
+        cloudPin = newPin;
+        localStorage.setItem('thvl_admin_pin', newPin);
+        alert('✅ Đã đổi mã PIN quản lý thành công trên toàn hệ thống!');
+        toggleChangePin();
+      } catch (err) {
+        alert('❌ Lỗi kết nối khi đổi PIN, vui lòng thử lại!');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Lưu PIN mới";
+      }
     }
 
     function requestNotifPermission() {
@@ -653,8 +695,12 @@
       return result.join(' | ');
     }
 
-    document.getElementById('reportForm').addEventListener('submit', function(e) {
+    document.getElementById('reportForm').addEventListener('submit', async function(e) {
       e.preventDefault();
+
+      const submitBtn = document.getElementById('btnSubmitReport');
+      submitBtn.disabled = true;
+      submitBtn.innerText = "⏳ ĐANG GỬI DỮ LIỆU...";
 
       const name = document.getElementById('staffName').value;
       const shiftTime = document.getElementById('shiftTime').value;
@@ -712,37 +758,50 @@
         finalReport
       };
 
-      let reports = JSON.parse(localStorage.getItem('thvl_reports') || '[]');
-      reports.unshift(newReport);
-      localStorage.setItem('thvl_reports', JSON.stringify(reports));
+      try {
+        if (API_URL && !API_URL.includes("DÁN_URL")) {
+          await fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "addReport", report: newReport })
+          });
+        }
+        cloudReports.unshift(newReport);
+        localStorage.setItem('thvl_reports', JSON.stringify(cloudReports));
 
-      if (status === 'Không ổn định') {
-        triggerEmergencyAlert(newReport);
-        alert('⚠️ ĐÃ GỬI BÁO CÁO SỰ CỐ KHẨN CẤP!');
-      } else {
-        alert('✅ Hoàn thành báo cáo ca trực!');
+        if (status === 'Không ổn định') {
+          lastKnownAlertId = String(newReport.id);
+          localStorage.setItem('thvl_last_alert_id', lastKnownAlertId);
+          triggerEmergencyAlert(newReport);
+          alert('⚠️ ĐÃ GỬI BÁO CÁO SỰ CỐ KHẨN CẤP LÊN HỆ THỐNG!');
+        } else {
+          alert('✅ Hoàn thành và đã đồng bộ báo cáo ca trực!');
+        }
+
+        this.reset();
+        document.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('selected'));
+        toggleIssue(false);
+        backToPage1();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('shiftTime').value = `${hh}:${mm}`;
+      } catch (err) {
+        alert('❌ Có lỗi mạng khi gửi báo cáo, vui lòng bấm Gửi lại!');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "GỬI BÁO CÁO";
       }
-
-      this.reset();
-      document.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('selected'));
-      toggleIssue(false);
-      backToPage1();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      document.getElementById('shiftTime').value = `${hh}:${mm}`;
     });
 
     function renderReports() {
-      const reports = JSON.parse(localStorage.getItem('thvl_reports') || '[]');
-      document.getElementById('totalCount').innerText = reports.length;
+      document.getElementById('totalCount').innerText = cloudReports.length;
       const container = document.getElementById('reportList');
       
-      if (reports.length === 0) {
-        container.innerHTML = '<p style="text-align:center; color:#6b7280; font-size:14px;">Chưa có dữ liệu điểm danh nào.</p>';
+      if (cloudReports.length === 0) {
+        container.innerHTML = '<p style="text-align:center; color:#6b7280; font-size:14px;">Chưa có dữ liệu điểm danh nào trên hệ thống.</p>';
         return;
       }
 
-      const sorted = [...reports].sort((a, b) => (b.status === 'Không ổn định') - (a.status === 'Không ổn định'));
+      const sorted = [...cloudReports].sort((a, b) => (b.status === 'Không ổn định') - (a.status === 'Không ổn định'));
 
       container.innerHTML = sorted.map(r => {
         const isErr = r.status === 'Không ổn định';
@@ -768,14 +827,13 @@
     }
 
     function exportToExcel() {
-      const reports = JSON.parse(localStorage.getItem('thvl_reports') || '[]');
-      if (reports.length === 0) {
+      if (cloudReports.length === 0) {
         alert('Chưa có dữ liệu để xuất!');
         return;
       }
 
       let csv = '\uFEFFThời gian nộp,Tên nhân sự,Giờ vào ca,Vị trí đảm nhiệm,Tình trạng đầu ca,Chi tiết sự cố đầu ca,Ca trực tiếp,Thời gian nhận file,Thời gian nhận kịch bản,Đánh giá tiến độ,Báo cáo toàn ca\n';
-      reports.forEach(r => {
+      cloudReports.forEach(r => {
         const row = [
           r.timestamp, r.name, r.shiftTime, r.roles, r.status, r.issue, r.program,
           r.fileTime || '', r.scriptTime || '', r.rating || '', r.finalReport || ''
@@ -790,10 +848,6 @@
       link.href = url;
       link.download = `Bao_Cao_Ca_Truc_THVL_${today}.csv`;
       link.click();
-    }
-
-    function syncGoogleSheets() {
-      alert('Tính năng đẩy online sang Google Sheets đang ở chế độ chờ. Mày có thể dùng nút "XUẤT FILE EXCEL" ngay phía trên để tải file về mở bằng Excel/Google Sheets nhé!');
     }
   </script>
 </body>
