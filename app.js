@@ -6,9 +6,17 @@ function getSavedPin() {
   return localStorage.getItem('thvl_admin_pin') || '1234';
 }
 
+// Danh sách chương trình cho Trang 2.1 (Ca sáng)
 const MORNING_PROGRAMS = [
   "Chào buổi sáng",
   "Nhịp sống thể thao",
+  "Người đưa tin 24H trong nước",
+  "Người đưa tin 24H quốc tế"
+];
+
+// Danh sách chương trình cho Trang 2.2 (Ca trưa)
+const NOON_PROGRAMS = [
+  "Bản tin trưa",
   "Người đưa tin 24H trong nước",
   "Người đưa tin 24H quốc tế"
 ];
@@ -21,22 +29,9 @@ const TIME_SLOTS = [
   "Sau khi lên sóng"
 ];
 
-const GROUP_A_ROLES = [
-  "Đạo diễn - trưởng ekip",
-  "Kỹ thuật âm thanh - ánh sáng",
-  "Kỹ thuật vận hành màn hình LED",
-  "Kỹ thuật vận hành phim trường ảo"
-];
-
-const NEED_FILE_ROLES = [
-  "Đạo diễn - trưởng ekip",
-  "Kỹ thuật vận hành màn hình LED",
-  "Kỹ thuật vận hành phim trường ảo"
-];
-
-function buildMatrixTable(tbodyId, prefix) {
+function buildMatrixTable(tbodyId, prefix, programList) {
   const tbody = document.getElementById(tbodyId);
-  tbody.innerHTML = MORNING_PROGRAMS.map((prog) => {
+  tbody.innerHTML = programList.map((prog) => {
     const cells = TIME_SLOTS.map((slot) => 
       `<td><input type="checkbox" name="${prefix}" data-prog="${prog}" value="${slot}"></td>`
     ).join('');
@@ -49,9 +44,6 @@ window.addEventListener('DOMContentLoaded', () => {
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
   document.getElementById('shiftTime').value = `${hh}:${mm}`;
-
-  buildMatrixTable('matrix-file-sang', 'fileSang');
-  buildMatrixTable('matrix-kb-sang', 'kbSang');
   renderReports();
 });
 
@@ -84,46 +76,55 @@ function goToPage2() {
   const roles = getSelectedRoles();
   const status = document.querySelector('input[name="status"]:checked').value;
   const issue = document.getElementById('issueDetail').value.trim();
-  const program = document.querySelector('input[name="program"]:checked');
+  const programRadio = document.querySelector('input[name="program"]:checked');
 
   if (!name) { alert('Vui lòng chọn Tên người nộp báo cáo!'); return; }
   if (!shiftTime) { alert('Vui lòng chọn Thời gian vào ca trực!'); return; }
   if (roles.length === 0) { alert('Vui lòng chọn ít nhất 1 Vị trí đảm nhiệm!'); return; }
   if (status === 'Không ổn định' && !issue) { alert('Vui lòng nêu rõ tình trạng sự cố ở Câu 5!'); return; }
-  if (!program) { alert('Vui lòng chọn Ca trực tiếp ở Câu 6!'); return; }
+  if (!programRadio) { alert('Vui lòng chọn Ca trực tiếp ở Câu 6!'); return; }
 
-  const isGroupA = roles.some(r => GROUP_A_ROLES.includes(r));
-  const needsFileSection = roles.some(r => NEED_FILE_ROLES.includes(r));
+  const selectedProgram = programRadio.value;
+  const isMorning = selectedProgram === "Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H";
+  const isNoon = selectedProgram === "Bản tin trưa - Người đưa tin 24H";
 
   document.getElementById('form-page-1').classList.add('hidden');
   document.getElementById('form-page-2').classList.remove('hidden');
 
-  if (isGroupA) {
-    document.getElementById('page2-group-a').classList.remove('hidden');
-    document.getElementById('page2-other-placeholder').classList.add('hidden');
-    document.getElementById('finalSummaryGroupA').setAttribute('required', 'true');
+  const matrixSection = document.getElementById('page2-matrix-section');
+  const otherSection = document.getElementById('page2-other-placeholder');
 
-    const fileCard = document.getElementById('card-file-sang');
-    if (needsFileSection) {
-      fileCard.classList.remove('hidden');
-      fileCard.style.display = 'block';
-      document.getElementById('num-file-sang').innerText = '1.';
-      document.getElementById('num-kb-sang').innerText = '2.';
-      document.getElementById('num-rating').innerText = '3.';
-      document.getElementById('num-final-summary').innerText = '4.';
+  if (isMorning || isNoon) {
+    matrixSection.classList.remove('hidden');
+    otherSection.classList.add('hidden');
+    document.getElementById('finalSummaryMain').setAttribute('required', 'true');
+    document.getElementById('finalSummaryOther').removeAttribute('required');
+
+    if (isMorning) {
+      // Trang 2.1: Ca trực sáng
+      document.getElementById('page2-badge').innerText = "Trang 2.1 / 2 — Ca trực sáng";
+      document.getElementById('title-file').innerText = "1. Thời gian nhận được file ca trực sáng";
+      document.getElementById('note-file').innerText = "Ghi chú: Bỏ qua mục này đối với vị trí Đạo diễn, Kỹ thuật âm thanh - ánh sáng và Quay phim";
+      document.getElementById('title-kb').innerText = "2. Thời gian nhận được kịch bản ca trực sáng";
+      buildMatrixTable('matrix-file-body', 'fileMatrix', MORNING_PROGRAMS);
+      buildMatrixTable('matrix-kb-body', 'kbMatrix', MORNING_PROGRAMS);
     } else {
-      fileCard.classList.add('hidden');
-      fileCard.style.display = 'none';
-      document.querySelectorAll('input[name="fileSang"]').forEach(cb => cb.checked = false);
-      document.getElementById('num-kb-sang').innerText = '1.';
-      document.getElementById('num-rating').innerText = '2.';
-      document.getElementById('num-final-summary').innerText = '3.';
+      // Trang 2.2: Ca trực trưa
+      document.getElementById('page2-badge').innerText = "Trang 2.2 / 2 — Ca trực trưa";
+      document.getElementById('title-file').innerText = "1. Thời gian nhận được file ca trực trưa";
+      document.getElementById('note-file').innerText = "Ghi chú: Bỏ qua mục này đối với vị trí Kỹ thuật âm thanh - ánh sáng và Quay phim";
+      document.getElementById('title-kb').innerText = "2. Thời gian nhận được kịch bản ca trực trưa";
+      buildMatrixTable('matrix-file-body', 'fileMatrix', NOON_PROGRAMS);
+      buildMatrixTable('matrix-kb-body', 'kbMatrix', NOON_PROGRAMS);
     }
   } else {
-    document.getElementById('page2-group-a').classList.add('hidden');
-    document.getElementById('page2-other-placeholder').classList.remove('hidden');
-    document.getElementById('finalSummaryGroupA').removeAttribute('required');
+    matrixSection.classList.add('hidden');
+    otherSection.classList.remove('hidden');
+    document.getElementById('page2-badge').innerText = "Trang 2 / 2 — Báo cáo chi tiết ca trực";
+    document.getElementById('finalSummaryMain').removeAttribute('required');
+    document.getElementById('finalSummaryOther').setAttribute('required', 'true');
   }
+
   window.scrollTo(0, 0);
 }
 
@@ -211,23 +212,26 @@ document.getElementById('reportForm').addEventListener('submit', function(e) {
   const status = document.querySelector('input[name="status"]:checked').value;
   const issue = status === 'Không ổn định' ? document.getElementById('issueDetail').value.trim() : '';
 
-  let program = document.querySelector('input[name="program"]:checked').value;
+  const selectedProgram = document.querySelector('input[name="program"]:checked').value;
+  let program = selectedProgram;
   if (program === 'Khác') {
     program = document.getElementById('progOtherText').value.trim() || 'Ca khác';
   }
 
-  const isGroupA = roles.some(r => GROUP_A_ROLES.includes(r));
+  const isMorningOrNoon = (selectedProgram === "Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H") ||
+                          (selectedProgram === "Bản tin trưa - Người đưa tin 24H");
+
   let fileTime = '';
   let scriptTime = '';
   let rating = '';
   let finalReport = '';
 
-  if (isGroupA) {
-    fileTime = collectMatrixData('fileSang');
-    scriptTime = collectMatrixData('kbSang');
+  if (isMorningOrNoon) {
+    fileTime = collectMatrixData('fileMatrix');
+    scriptTime = collectMatrixData('kbMatrix');
     const ratingEl = document.querySelector('input[name="ratingGroupA"]:checked');
     rating = ratingEl ? ratingEl.value : '';
-    finalReport = document.getElementById('finalSummaryGroupA').value.trim();
+    finalReport = document.getElementById('finalSummaryMain').value.trim();
   } else {
     finalReport = document.getElementById('finalSummaryOther').value.trim();
   }
