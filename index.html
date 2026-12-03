@@ -87,7 +87,7 @@
       text-align: left; font-weight: 600; color: #1e293b; width: 28%; padding-left: 4px;
     }
 
-    /* Ô chọn tùy chỉnh màu theo từng cột mức độ trễ (Chọn 1 ô/hàng + bấm lại để bỏ) */
+    /* Ô chọn tùy chỉnh màu theo từng cột mức độ trễ */
     .matrix-cb {
       appearance: none;
       -webkit-appearance: none;
@@ -190,6 +190,13 @@
       padding: 6px 10px; font-size: 12px; border-radius: 6px;
       border: 1px solid #d1d5db; background: #fff; cursor: pointer; font-weight: 600;
     }
+    .btn-del {
+      padding: 4px 8px; font-size: 11.5px; border-radius: 6px;
+      border: 1px solid #fca5a5; background: #fff; color: #dc2626;
+      cursor: pointer; font-weight: 600; transition: 0.15s;
+    }
+    .btn-del:active { background: #fee2e2; }
+    .btn-del:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-row { display: flex; gap: 10px; }
 
     .step-badge {
@@ -303,7 +310,6 @@
           </label>
         </div>
 
-        <!-- Câu 5: Phân loại nhóm sự cố + mô tả chi tiết -->
         <div class="card hidden" id="issueCard" style="border: 1.5px solid var(--danger);">
           <label class="title" style="color: var(--danger);">5. Nêu rõ tình trạng sự cố thiết bị đầu ca trực, cách xử lý tạm thời, có khắc phục được hay không, có chuyển sang phương án dự phòng nào không... <span class="req">*</span></label>
           
@@ -541,7 +547,7 @@
 
   <script>
     // DÁN LINK WEB APP GOOGLE APPS SCRIPT VÀO DÒNG DƯỚI ĐÂY:
-    const API_URL = "https://script.google.com/macros/s/AKfycbwwkmqveBe7TjY1IRALAfbJMxvOkJJkpx9QvNK9lR5C4x8LsxOc1OiM1tgxtxbQrJjUnw/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbyNGrqPUWTo5SseOdQQ3BSAQiZGMLCdxOqvL4VcUy0RXEj1fTlKlrzQLW6vBoecP6_kdg/exec";
 
     let cloudReports = [];
     let currentFilteredReports = [];
@@ -612,7 +618,6 @@
       renderReports();
     }
 
-    // Xử lý chọn duy nhất 1 ô trên mỗi hàng (bấm ô khác trên cùng hàng -> tắt ô cũ; bấm lại ô đang tích -> bỏ chọn)
     function handleSingleSelectPerRow(currentCb) {
       const tr = currentCb.closest('tr');
       if (!tr) return;
@@ -887,6 +892,35 @@
       }
     }
 
+    // Xóa báo cáo theo ID và đồng bộ xóa dòng trên Google Sheets
+    async function deleteReport(reportId, staffName, btnEl) {
+      const ok = confirm(`Bạn có chắc muốn xóa báo cáo của "${staffName}" không?\n(Thao tác này sẽ xóa cả dòng dữ liệu trên Google Sheets)`);
+      if (!ok) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerText = "Đang xóa...";
+      }
+
+      try {
+        if (API_URL && !API_URL.includes("DÁN_URL")) {
+          await fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "deleteReport", id: reportId })
+          });
+        }
+        cloudReports = cloudReports.filter(r => String(r.id) !== String(reportId));
+        localStorage.setItem('thvl_reports', JSON.stringify(cloudReports));
+        renderReports();
+      } catch (err) {
+        alert('❌ Lỗi kết nối khi xóa dữ liệu, vui lòng thử lại!');
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerText = "🗑️ Xóa";
+        }
+      }
+    }
+
     function requestNotifPermission() {
       if (!("Notification" in window)) {
         alert("Trình duyệt này chưa hỗ trợ thông báo đẩy.");
@@ -1056,11 +1090,15 @@
       container.innerHTML = sorted.map(r => {
         const isErr = r.status === 'Không ổn định';
         const isWarn = !isErr && (r.rating === 'Mức 1' || r.rating === 'Mức 2');
+        const safeName = String(r.name || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
         return `
           <div class="log-card ${isErr ? 'alert' : (isWarn ? 'warn' : '')}">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap: 6px;">
               <strong style="font-size:16px;">${r.name}</strong>
-              <span class="badge ${isErr ? 'badge-err' : 'badge-ok'}">${r.status}</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="badge ${isErr ? 'badge-err' : 'badge-ok'}">${r.status}</span>
+                <button type="button" class="btn-del" onclick="deleteReport('${r.id}', '${safeName}', this)">🗑️ Xóa</button>
+              </div>
             </div>
             <div style="font-size:13px; color:#374151; line-height:1.5;">
               <div>🛠 <b>Vị trí:</b> ${r.roles}</div>
