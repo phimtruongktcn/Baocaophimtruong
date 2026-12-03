@@ -40,9 +40,24 @@
 
     select, input[type="time"], input[type="date"], input[type="password"], textarea {
       width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px;
-      font-size: 15px; background: #fff; outline: none;
+      font-size: 15px; background: #fff; outline: none; transition: border-color 0.2s, background-color 0.2s;
     }
     select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+
+    /* Nút điền nhanh "Bình thường" */
+    .quick-fill-bar {
+      display: flex; justify-content: flex-end; margin-bottom: 8px;
+    }
+    .btn-quick-normal {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 12px; border-radius: 8px;
+      border: 1.5px solid #86efac; background: #f0fdf4; color: #15803d;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: 0.15s; user-select: none;
+    }
+    .btn-quick-normal:active {
+      background: #16a34a; color: #ffffff; border-color: #15803d; transform: scale(0.97);
+    }
 
     .option-item {
       display: flex; align-items: center; padding: 10px 12px;
@@ -407,9 +422,13 @@
             </div>
           </div>
 
+          <!-- Mục 4: Có nút điền nhanh "Bình thường" -->
           <div class="card">
             <label class="title">4. Báo cáo tình trạng thiết bị và tình hình thực hiện toàn bộ ca trực. <span class="req">*</span></label>
             <div class="note">(Nếu không có vấn đề gì đặc biệt, ghi "bình thường"; nếu có sự cố hay vướng mắc, lưu ý, đề nghị người báo cáo ghi rõ chi tiết)</div>
+            <div class="quick-fill-bar">
+              <button type="button" class="btn-quick-normal" onclick="quickFillNormal('finalSummaryMain')">⚡ Điền nhanh: Bình thường</button>
+            </div>
             <textarea id="finalSummaryMain" rows="3" placeholder="Nhập bình thường hoặc ghi rõ chi tiết..."></textarea>
           </div>
         </div>
@@ -447,16 +466,24 @@
             </div>
           </div>
 
+          <!-- Mục 4: Có nút điền nhanh "Bình thường" -->
           <div class="card">
             <label class="title">4. Báo cáo tình trạng thiết bị và tình hình thực hiện toàn bộ ca trực. <span class="req">*</span></label>
             <div class="note">(Nếu không có vấn đề gì đặc biệt, ghi "bình thường"; nếu có sự cố hay vướng mắc, lưu ý, đề nghị người báo cáo ghi rõ chi tiết)</div>
+            <div class="quick-fill-bar">
+              <button type="button" class="btn-quick-normal" onclick="quickFillNormal('finalSummaryTinNhanh')">⚡ Điền nhanh: Bình thường</button>
+            </div>
             <textarea id="finalSummaryTinNhanh" rows="3" placeholder="Nhập bình thường hoặc ghi rõ chi tiết..."></textarea>
           </div>
         </div>
 
+        <!-- KHUNG MỤC KHÁC: Có nút điền nhanh "Bình thường" -->
         <div id="page2-other-placeholder" class="card hidden">
           <label class="title">Báo cáo tình trạng thiết bị và tình hình thực hiện toàn bộ ca trực <span class="req">*</span></label>
           <div class="note">(Nếu không có vấn đề gì đặc biệt, ghi "bình thường"; nếu có sự cố hay vướng mắc, lưu ý, đề nghị người báo cáo ghi rõ chi tiết)</div>
+          <div class="quick-fill-bar">
+            <button type="button" class="btn-quick-normal" onclick="quickFillNormal('finalSummaryOther')">⚡ Điền nhanh: Bình thường</button>
+          </div>
           <textarea id="finalSummaryOther" rows="3" placeholder="Nhập bình thường hoặc ghi rõ chi tiết..."></textarea>
         </div>
 
@@ -573,6 +600,18 @@
       "Bản tin địa phương",
       "Thời sự"
     ];
+
+    function quickFillNormal(textareaId) {
+      const el = document.getElementById(textareaId);
+      if (!el) return;
+      el.value = "Bình thường";
+      el.style.borderColor = "#16a34a";
+      el.style.backgroundColor = "#f0fdf4";
+      setTimeout(() => {
+        el.style.borderColor = "#d1d5db";
+        el.style.backgroundColor = "#ffffff";
+      }, 600);
+    }
 
     function getTodayDateString() {
       const now = new Date();
@@ -892,7 +931,6 @@
       }
     }
 
-    // Xóa báo cáo theo ID và đồng bộ xóa dòng trên Google Sheets
     async function deleteReport(reportId, staffName, btnEl) {
       const ok = confirm(`Bạn có chắc muốn xóa báo cáo của "${staffName}" không?\n(Thao tác này sẽ xóa cả dòng dữ liệu trên Google Sheets)`);
       if (!ok) return;
