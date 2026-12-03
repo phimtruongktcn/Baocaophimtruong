@@ -53,6 +53,23 @@
     .option-item input { margin-right: 10px; width: 18px; height: 18px; accent-color: var(--primary); }
     .option-item span { font-size: 14px; }
 
+    /* Nhóm checkbox nhanh phân loại sự cố */
+    .issue-tags-grid {
+      display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 12px;
+    }
+    .issue-tag-item {
+      display: inline-flex; align-items: center; padding: 7px 10px;
+      border: 1px solid #fca5a5; border-radius: 8px; background: #fff5f5;
+      font-size: 13px; color: #7f1d1d; cursor: pointer; user-select: none;
+      transition: 0.15s;
+    }
+    .issue-tag-item input {
+      margin-right: 6px; width: 15px; height: 15px; accent-color: var(--danger);
+    }
+    .issue-tag-item.checked {
+      background: #fee2e2; border-color: var(--danger); font-weight: 600;
+    }
+
     .other-input { margin-top: 6px; padding: 8px 10px !important; font-size: 14px !important; }
 
     /* Matrix Table cho Trang 2.1, 2.2, 2.4 */
@@ -97,24 +114,19 @@
       transform: scale(1);
     }
 
-    /* Cột 1: Trước 30-20 phút (Giữ nguyên kiểu mặc định) */
     .matrix-cb.slot-0 { border-color: #64748b; background-color: #ffffff; }
     .matrix-cb.slot-0:checked { background-color: var(--primary); border-color: var(--primary); }
 
-    /* Cột 2: Trước 20-10 phút (Xanh lá) */
     .matrix-cb.slot-1 { border-color: #22c55e; background-color: #f0fdf4; }
     .matrix-cb.slot-1:checked { background-color: #16a34a; border-color: #15803d; box-shadow: 0 1px 4px rgba(22, 163, 74, 0.4); }
 
-    /* Cột 3: Trước 10-5 phút (Vàng) */
     .matrix-cb.slot-2 { border-color: #eab308; background-color: #fefce8; }
     .matrix-cb.slot-2:checked { background-color: #eab308; border-color: #a16207; box-shadow: 0 1px 4px rgba(234, 179, 8, 0.4); }
     .matrix-cb.slot-2:checked::before { color: #1f2937; }
 
-    /* Cột 4: Trước 5-1 phút (Cam) */
     .matrix-cb.slot-3 { border-color: #f97316; background-color: #fff7ed; }
     .matrix-cb.slot-3:checked { background-color: #ea580c; border-color: #9a3412; box-shadow: 0 1px 4px rgba(234, 88, 12, 0.4); }
 
-    /* Cột 5: Sau khi lên sóng (Đỏ) */
     .matrix-cb.slot-4 { border-color: #ef4444; background-color: #fef2f2; }
     .matrix-cb.slot-4:checked { background-color: #dc2626; border-color: #991b1b; box-shadow: 0 1px 4px rgba(220, 38, 38, 0.4); }
 
@@ -264,8 +276,24 @@
           </label>
         </div>
 
+        <!-- Câu 5: Có thêm hàng checkbox phân loại nhanh nhóm sự cố -->
         <div class="card hidden" id="issueCard" style="border: 1.5px solid var(--danger);">
           <label class="title" style="color: var(--danger);">5. Nêu rõ tình trạng sự cố thiết bị đầu ca trực, cách xử lý tạm thời, có khắc phục được hay không, có chuyển sang phương án dự phòng nào không... <span class="req">*</span></label>
+          
+          <div style="font-size: 12.5px; font-weight: 600; color: #7f1d1d; margin-top: 8px;">Chọn nhanh nhóm thiết bị / hạng mục gặp sự cố:</div>
+          <div class="issue-tags-grid" id="issueTagsGrid">
+            <label class="issue-tag-item"><input type="checkbox" name="issueCat" value="Đường truyền/Tín hiệu" onchange="toggleTagStyle(this)"><span>Đường truyền/Tín hiệu</span></label>
+            <label class="issue-tag-item"><input type="checkbox" name="issueCat" value="Mixer đạo diễn" onchange="toggleTagStyle(this)"><span>Mixer đạo diễn</span></label>
+            <label class="issue-tag-item"><input type="checkbox" name="issueCat" value="Máy Expression" onchange="toggleTagStyle(this)"><span>Máy Expression</span></label>
+            <label class="issue-tag-item"><input type="checkbox" name="issueCat" value="Âm thanh" onchange="toggleTagStyle(this)"><span>Âm thanh</span></label>
+            <label class="issue-tag-item"><input type="checkbox" name="issueCat" value="Ánh sáng" onchange="toggleTagStyle(this)"><span>Ánh sáng</span></label>
+            <label class="issue-tag-item"><input type="checkbox" name="issueCat" value="Màn hình LED" onchange="toggleTagStyle(this)"><span>Màn hình LED</span></label>
+            <label class="issue-tag-item"><input type="checkbox" name="issueCat" value="Phim trường ảo" onchange="toggleTagStyle(this)"><span>Phim trường ảo</span></label>
+            <label class="issue-tag-item"><input type="checkbox" name="issueCat" value="Máy phát file" onchange="toggleTagStyle(this)"><span>Máy phát file</span></label>
+            <label class="issue-tag-item"><input type="checkbox" name="issueCat" value="Lỗi file/Kịch bản" onchange="toggleTagStyle(this)"><span>Lỗi file/Kịch bản</span></label>
+            <label class="issue-tag-item"><input type="checkbox" name="issueCat" value="Hệ thống camera" onchange="toggleTagStyle(this)"><span>Hệ thống camera</span></label>
+          </div>
+
           <textarea id="issueDetail" rows="3" placeholder="Mô tả chi tiết sự cố và phương án xử lý..."></textarea>
         </div>
 
@@ -498,6 +526,13 @@
       if (radio) radio.checked = true;
     }
 
+    function toggleTagStyle(cb) {
+      const label = cb.closest('.issue-tag-item');
+      if (label) {
+        label.classList.toggle('checked', cb.checked);
+      }
+    }
+
     async function fetchCloudData(showAlert = false) {
       if (!API_URL || API_URL.includes("DÁN_URL")) {
         cloudReports = JSON.parse(localStorage.getItem('thvl_reports') || '[]');
@@ -551,6 +586,10 @@
         card.classList.add('hidden');
         detail.removeAttribute('required');
         detail.value = '';
+        document.querySelectorAll('input[name="issueCat"]').forEach(cb => {
+          cb.checked = false;
+          toggleTagStyle(cb);
+        });
       }
     }
 
@@ -564,19 +603,35 @@
       return roles;
     }
 
+    function getFormattedIssueDetail() {
+      const cats = [];
+      document.querySelectorAll('input[name="issueCat"]:checked').forEach(cb => cats.push(cb.value));
+      const detailText = document.getElementById('issueDetail').value.trim();
+      if (cats.length > 0 && detailText) {
+        return `[${cats.join(', ')}] ${detailText}`;
+      } else if (cats.length > 0) {
+        return `[${cats.join(', ')}]`;
+      }
+      return detailText;
+    }
+
     function goToPage2() {
       const name = document.getElementById('staffName').value;
       const shiftTime = document.getElementById('shiftTime').value;
       const roles = getSelectedRoles();
       const statusEl = document.querySelector('input[name="status"]:checked');
       const status = statusEl ? statusEl.value : 'Ổn định';
-      const issue = document.getElementById('issueDetail').value.trim();
+      const issueCats = document.querySelectorAll('input[name="issueCat"]:checked').length;
+      const issueText = document.getElementById('issueDetail').value.trim();
       const programRadio = document.querySelector('input[name="program"]:checked');
 
       if (!name) { alert('Vui lòng chọn Tên người nộp báo cáo!'); return; }
       if (!shiftTime) { alert('Vui lòng chọn Thời gian vào ca trực!'); return; }
       if (roles.length === 0) { alert('Vui lòng chọn ít nhất 1 Vị trí đảm nhiệm!'); return; }
-      if (status === 'Không ổn định' && !issue) { alert('Vui lòng nêu rõ tình trạng sự cố ở Câu 5!'); return; }
+      if (status === 'Không ổn định' && issueCats === 0 && !issueText) {
+        alert('Vui lòng chọn nhóm sự cố hoặc nêu rõ tình trạng sự cố ở Câu 5!');
+        return;
+      }
       if (!programRadio) { alert('Vui lòng chọn Ca trực tiếp ở Câu 6!'); return; }
 
       const selectedProgram = programRadio.value;
@@ -751,7 +806,7 @@
       const shiftTime = document.getElementById('shiftTime').value;
       const roles = getSelectedRoles();
       const status = document.querySelector('input[name="status"]:checked').value;
-      const issue = status === 'Không ổn định' ? document.getElementById('issueDetail').value.trim() : '';
+      const issue = status === 'Không ổn định' ? getFormattedIssueDetail() : '';
 
       const selectedProgram = document.querySelector('input[name="program"]:checked').value;
       let program = selectedProgram;
