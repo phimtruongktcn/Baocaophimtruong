@@ -1,4 +1,4 @@
-const CACHE_NAME = 'thvl-catruc-v2';
+const CACHE_NAME = 'thvl-catruc-v3';
 const urlsToCache = ['./', './index.html', './manifest.json', './app.js'];
 
 self.addEventListener('install', event => {
