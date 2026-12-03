@@ -21,9 +21,17 @@ const TIME_SLOTS = [
   "Sau khi lên sóng"
 ];
 
+// Các vị trí thuộc Nhóm A
 const GROUP_A_ROLES = [
   "Đạo diễn - trưởng ekip",
   "Kỹ thuật âm thanh - ánh sáng",
+  "Kỹ thuật vận hành màn hình LED",
+  "Kỹ thuật vận hành phim trường ảo"
+];
+
+// Các vị trí hiển thị đầy đủ cả Mục 1 (Thời gian nhận file)
+const NEED_FILE_ROLES = [
+  "Đạo diễn - trưởng ekip",
   "Kỹ thuật vận hành màn hình LED",
   "Kỹ thuật vận hành phim trường ảo"
 ];
@@ -87,6 +95,7 @@ function goToPage2() {
   if (!program) { alert('Vui lòng chọn Ca trực tiếp ở Câu 6!'); return; }
 
   const isGroupA = roles.some(r => GROUP_A_ROLES.includes(r));
+  const needsFileSection = roles.some(r => NEED_FILE_ROLES.includes(r));
 
   document.getElementById('form-page-1').classList.add('hidden');
   document.getElementById('form-page-2').classList.remove('hidden');
@@ -95,6 +104,23 @@ function goToPage2() {
     document.getElementById('page2-group-a').classList.remove('hidden');
     document.getElementById('page2-other-placeholder').classList.add('hidden');
     document.getElementById('finalSummaryGroupA').setAttribute('required', 'true');
+
+    const fileCard = document.getElementById('card-file-sang');
+    if (needsFileSection) {
+      // Đạo diễn, LED, Phim trường ảo: hiện đủ 4 mục (1, 2, 3, 4)
+      fileCard.classList.remove('hidden');
+      document.getElementById('num-file-sang').innerText = '1.';
+      document.getElementById('num-kb-sang').innerText = '2.';
+      document.getElementById('num-rating').innerText = '3.';
+      document.getElementById('num-final-summary').innerText = '4.';
+    } else {
+      // Chỉ chọn Kỹ thuật âm thanh - ánh sáng: bỏ mục 1, đánh lại số 1, 2, 3
+      fileCard.classList.add('hidden');
+      document.querySelectorAll('input[name="fileSang"]').forEach(cb => cb.checked = false);
+      document.getElementById('num-kb-sang').innerText = '1.';
+      document.getElementById('num-rating').innerText = '2.';
+      document.getElementById('num-final-summary').innerText = '3.';
+    }
   } else {
     document.getElementById('page2-group-a').classList.add('hidden');
     document.getElementById('page2-other-placeholder').classList.remove('hidden');
