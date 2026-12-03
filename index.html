@@ -38,7 +38,7 @@
     .note { font-size: 12.5px; font-style: italic; color: #4b5563; margin-bottom: 12px; line-height: 1.4; }
     .req { color: var(--danger); }
 
-    select, input[type="time"], input[type="password"], textarea {
+    select, input[type="time"], input[type="date"], input[type="password"], textarea {
       width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px;
       font-size: 15px; background: #fff; outline: none;
     }
@@ -153,6 +153,30 @@
     .rating-btn.lv-4 { border-color: #86efac; background: #f0fdf4; color: #15803d; }
     .rating-btn.lv-4.selected { background: #16a34a; border-color: #166534; color: #ffffff; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35); }
 
+    /* Thanh lọc nhanh trong Tab Quản Lý */
+    .filter-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .filter-row {
+      display: flex; gap: 8px; margin-bottom: 8px; align-items: center;
+    }
+    .filter-control {
+      padding: 9px 10px !important; font-size: 13.5px !important; border-radius: 8px !important;
+      border: 1px solid #cbd5e1 !important; background: #fff !important;
+    }
+    .filter-toggle-btn {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1.5px solid #fca5a5; background: #fff5f5; color: #991b1b;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: 0.15s;
+    }
+    .filter-toggle-btn.active {
+      background: var(--danger); border-color: #991b1b; color: #ffffff;
+      box-shadow: 0 2px 6px rgba(217, 4, 41, 0.35);
+    }
+
     .btn {
       width: 100%; padding: 14px; border: none; border-radius: 10px;
       font-size: 15px; font-weight: 700; cursor: pointer; text-align: center;
@@ -160,7 +184,7 @@
     }
     .btn-primary { background: var(--primary); color: white; }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-success { background: var(--success); color: white; margin-bottom: 10px; }
+    .btn-success { background: var(--success); color: white; }
     .btn-outline { background: white; border: 1.5px solid var(--primary); color: var(--primary); }
     .btn-sm {
       padding: 6px 10px; font-size: 12px; border-radius: 6px;
@@ -193,6 +217,9 @@
     .log-card.alert {
       border-left-color: var(--danger); background: #fff5f5;
       animation: pulseBorder 2s infinite;
+    }
+    .log-card.warn {
+      border-left-color: #ea580c; background: #fffaf5;
     }
     @keyframes pulseBorder {
       0% { box-shadow: 0 0 0 0 rgba(217, 4, 41, 0.4); }
@@ -276,7 +303,7 @@
           </label>
         </div>
 
-        <!-- Câu 5: Có thêm hàng checkbox phân loại nhanh nhóm sự cố -->
+        <!-- Câu 5: Phân loại nhóm sự cố + mô tả chi tiết -->
         <div class="card hidden" id="issueCard" style="border: 1.5px solid var(--danger);">
           <label class="title" style="color: var(--danger);">5. Nêu rõ tình trạng sự cố thiết bị đầu ca trực, cách xử lý tạm thời, có khắc phục được hay không, có chuyển sang phương án dự phòng nào không... <span class="req">*</span></label>
           
@@ -448,12 +475,38 @@
     <div id="admin-content" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap: 6px; flex-wrap: wrap;">
-          <strong style="font-size: 15px;">Tổng hợp (<span id="totalCount">0</span> lượt)</strong>
+          <strong style="font-size: 15px;">Hiển thị: <span id="filteredCount">0</span> / <span id="totalCount">0</span> lượt</strong>
           <div style="display:flex; gap: 6px;">
             <button type="button" class="btn-sm" onclick="fetchCloudData(true)">🔄 Làm mới</button>
             <button type="button" class="btn-sm" onclick="toggleChangePin()">🔑 Đổi PIN</button>
             <button type="button" class="btn-sm" onclick="requestNotifPermission()">🔔 Thông báo</button>
           </div>
+        </div>
+
+        <!-- THANH LỌC NHANH -->
+        <div class="filter-box">
+          <div style="font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.3px;">🔍 Bộ lọc nhanh</div>
+          
+          <div class="filter-row">
+            <input type="date" id="filterDate" class="filter-control" style="flex: 1;" onchange="renderReports()">
+            <button type="button" class="btn-sm" style="padding: 9px 10px; white-space: nowrap;" onclick="setFilterToday()">Hôm nay</button>
+            <button type="button" class="btn-sm" style="padding: 9px 10px; white-space: nowrap;" onclick="clearFilterDate()">Tất cả ngày</button>
+          </div>
+
+          <div class="filter-row">
+            <select id="filterProgram" class="filter-control" onchange="renderReports()">
+              <option value="ALL">-- Tất cả ca trực tiếp --</option>
+              <option value="Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H">Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H</option>
+              <option value="Bản tin trưa - Người đưa tin 24H">Bản tin trưa - Người đưa tin 24H</option>
+              <option value="Bản tin địa phương">Bản tin địa phương</option>
+              <option value="Thời sự">Thời sự</option>
+              <option value="OTHER">Ca trực khác</option>
+            </select>
+          </div>
+
+          <button type="button" id="btnFilterIssue" class="filter-toggle-btn" onclick="toggleIssueFilter()">
+            <span>🚨 Chỉ hiện ca có sự cố / Mức 1–2 / Không ổn định</span>
+          </button>
         </div>
 
         <div id="change-pin-box" class="hidden" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px;">
@@ -491,6 +544,8 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbwwkmqveBe7TjY1IRALAfbJMxvOkJJkpx9QvNK9lR5C4x8LsxOc1OiM1tgxtxbQrJjUnw/exec";
 
     let cloudReports = [];
+    let currentFilteredReports = [];
+    let onlyIssueAndLate = false;
     let cloudPin = localStorage.getItem('thvl_admin_pin') || '1234';
     let lastKnownAlertId = localStorage.getItem('thvl_last_alert_id') || '';
 
@@ -506,6 +561,57 @@
     const NOON_PROGRAMS = ["Bản tin trưa", "Người đưa tin 24H trong nước", "Người đưa tin 24H quốc tế"];
     const THOI_SU_PROGRAMS = ["Tin trong nước", "Tin quốc tế"];
     const TIME_SLOTS = ["Trước 30-20 phút", "Trước 20-10 phút", "Trước 10-5 phút", "Trước 5-1 phút", "Sau khi lên sóng"];
+    const FIXED_PROGRAMS = [
+      "Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H",
+      "Bản tin trưa - Người đưa tin 24H",
+      "Bản tin địa phương",
+      "Thời sự"
+    ];
+
+    function getTodayDateString() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    // Chuẩn hóa ngày từ báo cáo (hỗ trợ cả id timestamp và chuỗi timestamp kiểu vi-VN dd/mm/yyyy)
+    function extractReportDateYYYYMMDD(r) {
+      if (r.id && !isNaN(Number(r.id)) && Number(r.id) > 1600000000000) {
+        const d = new Date(Number(r.id));
+        if (!isNaN(d.getTime())) {
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+      }
+      if (r.timestamp) {
+        const match = String(r.timestamp).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (match) {
+          const dd = match[1].padStart(2, '0');
+          const mm = match[2].padStart(2, '0');
+          const yyyy = match[3];
+          return `${yyyy}-${mm}-${dd}`;
+        }
+      }
+      return '';
+    }
+
+    function setFilterToday() {
+      document.getElementById('filterDate').value = getTodayDateString();
+      renderReports();
+    }
+
+    function clearFilterDate() {
+      document.getElementById('filterDate').value = '';
+      renderReports();
+    }
+
+    function toggleIssueFilter() {
+      onlyIssueAndLate = !onlyIssueAndLate;
+      const btn = document.getElementById('btnFilterIssue');
+      btn.classList.toggle('active', onlyIssueAndLate);
+      renderReports();
+    }
 
     function buildMatrixTable(tbodyId, prefix, programList) {
       const tbody = document.getElementById(tbodyId);
@@ -572,6 +678,10 @@
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       document.getElementById('shiftTime').value = `${hh}:${mm}`;
+      
+      // Mặc định ô lọc ngày chọn Hôm nay
+      document.getElementById('filterDate').value = getTodayDateString();
+
       fetchCloudData(false);
       setInterval(() => fetchCloudData(false), 30000);
     });
@@ -892,21 +1002,56 @@
       }
     });
 
+    function isReportUrgentOrLate(r) {
+      const isErr = r.status === 'Không ổn định';
+      const isLateRating = r.rating === 'Mức 1' || r.rating === 'Mức 2';
+      const combinedTime = `${r.fileTime || ''} ${r.scriptTime || ''}`;
+      const isCriticalTime = combinedTime.includes('5 - 1 phút') || combinedTime.includes('Sau khi lên sóng');
+      return isErr || isLateRating || isCriticalTime;
+    }
+
     function renderReports() {
+      const filterDate = document.getElementById('filterDate') ? document.getElementById('filterDate').value : '';
+      const filterProgram = document.getElementById('filterProgram') ? document.getElementById('filterProgram').value : 'ALL';
+
       document.getElementById('totalCount').innerText = cloudReports.length;
+
+      currentFilteredReports = cloudReports.filter(r => {
+        // 1. Lọc theo ngày
+        if (filterDate) {
+          const rDate = extractReportDateYYYYMMDD(r);
+          if (rDate && rDate !== filterDate) return false;
+        }
+        // 2. Lọc theo ca trực
+        if (filterProgram !== 'ALL') {
+          if (filterProgram === 'OTHER') {
+            if (FIXED_PROGRAMS.includes(r.program)) return false;
+          } else {
+            if (r.program !== filterProgram) return false;
+          }
+        }
+        // 3. Lọc theo sự cố / Mức 1-2 / Không ổn định
+        if (onlyIssueAndLate && !isReportUrgentOrLate(r)) {
+          return false;
+        }
+        return true;
+      });
+
+      document.getElementById('filteredCount').innerText = currentFilteredReports.length;
       const container = document.getElementById('reportList');
       
-      if (cloudReports.length === 0) {
-        container.innerHTML = '<p style="text-align:center; color:#6b7280; font-size:14px;">Chưa có dữ liệu điểm danh nào trên hệ thống.</p>';
+      if (currentFilteredReports.length === 0) {
+        container.innerHTML = '<p style="text-align:center; color:#6b7280; font-size:14px; padding: 20px 0;">Không tìm thấy báo cáo nào phù hợp với bộ lọc đang chọn.</p>';
         return;
       }
 
-      const sorted = [...cloudReports].sort((a, b) => (b.status === 'Không ổn định') - (a.status === 'Không ổn định'));
+      const sorted = [...currentFilteredReports].sort((a, b) => (b.status === 'Không ổn định') - (a.status === 'Không ổn định'));
 
       container.innerHTML = sorted.map(r => {
         const isErr = r.status === 'Không ổn định';
+        const isWarn = !isErr && (r.rating === 'Mức 1' || r.rating === 'Mức 2');
         return `
-          <div class="log-card ${isErr ? 'alert' : ''}">
+          <div class="log-card ${isErr ? 'alert' : (isWarn ? 'warn' : '')}">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
               <strong style="font-size:16px;">${r.name}</strong>
               <span class="badge ${isErr ? 'badge-err' : 'badge-ok'}">${r.status}</span>
@@ -927,13 +1072,14 @@
     }
 
     function exportToExcel() {
-      if (cloudReports.length === 0) {
+      const dataToExport = currentFilteredReports.length > 0 ? currentFilteredReports : cloudReports;
+      if (dataToExport.length === 0) {
         alert('Chưa có dữ liệu để xuất!');
         return;
       }
 
       let csv = '\uFEFFThời gian nộp,Tên nhân sự,Giờ vào ca,Vị trí đảm nhiệm,Tình trạng đầu ca,Chi tiết sự cố đầu ca,Ca trực tiếp,Thời gian nhận file,Thời gian nhận kịch bản,Đánh giá tiến độ,Báo cáo toàn ca\n';
-      cloudReports.forEach(r => {
+      dataToExport.forEach(r => {
         const row = [
           r.timestamp, r.name, r.shiftTime, r.roles, r.status, r.issue, r.program,
           r.fileTime || '', r.scriptTime || '', r.rating || '', r.finalReport || ''
@@ -944,9 +1090,9 @@
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      const today = new Date().toISOString().slice(0, 10);
+      const filterDateVal = document.getElementById('filterDate').value || new Date().toISOString().slice(0, 10);
       link.href = url;
-      link.download = `Bao_Cao_Ca_Truc_THVL_${today}.csv`;
+      link.download = `Bao_Cao_Ca_Truc_THVL_${filterDateVal}.csv`;
       link.click();
     }
   </script>
