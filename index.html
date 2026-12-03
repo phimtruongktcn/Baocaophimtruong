@@ -154,7 +154,7 @@
     <p>Ekip Trực tiếp phim trường - THVL</p>
   </div>
 
-  <!-- TAB 1: FORM ĐIỂM DANH (GỒM TRANG 1 VÀ TRANG 2) -->
+  <!-- TAB 1: FORM ĐIỂM DANH -->
   <div id="tab-form" class="container">
     <form id="reportForm">
       
@@ -234,14 +234,14 @@
 
       <!-- ================= TRANG 2 ================= -->
       <div id="form-page-2" class="hidden">
-        <div class="step-badge">Trang 2 / 2 — Báo cáo chi tiết theo vị trí</div>
+        <div class="step-badge" id="page2-badge">Trang 2 / 2 — Báo cáo chi tiết theo ca trực</div>
 
-        <!-- NHÓM A: 4 VỊ TRÍ ĐẠO DIỄN, ÂM THANH ÁNH SÁNG, MÀN HÌNH LED, PHIM TRƯỜNG ẢO -->
-        <div id="page2-group-a" class="hidden">
-          <!-- Mục 1 -->
-          <div class="card">
-            <label class="title">1. Thời gian nhận được file ca trực sáng</label>
-            <div class="note">Ghi chú: Bỏ qua mục này đối với vị trí Đạo diễn, Kỹ thuật âm thanh - ánh sáng và Quay phim</div>
+        <!-- FORM CHI TIẾT (Tự động đổi nội dung Sáng / Trưa) -->
+        <div id="page2-matrix-section" class="hidden">
+          <!-- Mục 1: Thời gian nhận file -->
+          <div class="card" id="card-file">
+            <label class="title" id="title-file">1. Thời gian nhận được file ca trực sáng</label>
+            <div class="note" id="note-file">Ghi chú: Bỏ qua mục này đối với vị trí Đạo diễn, Kỹ thuật âm thanh - ánh sáng và Quay phim</div>
             <div class="matrix-wrap">
               <table class="matrix-table">
                 <thead>
@@ -254,14 +254,14 @@
                     <th>Sau khi lên sóng</th>
                   </tr>
                 </thead>
-                <tbody id="matrix-file-sang"></tbody>
+                <tbody id="matrix-file-body"></tbody>
               </table>
             </div>
           </div>
 
-          <!-- Mục 2 -->
-          <div class="card">
-            <label class="title">2. Thời gian nhận được kịch bản ca trực sáng</label>
+          <!-- Mục 2: Thời gian nhận kịch bản -->
+          <div class="card" id="card-kb">
+            <label class="title" id="title-kb">2. Thời gian nhận được kịch bản ca trực sáng</label>
             <div class="note">Ghi chú: Bỏ qua mục này đối với vị trí Quay phim</div>
             <div class="matrix-wrap">
               <table class="matrix-table">
@@ -275,13 +275,13 @@
                     <th>Sau khi lên sóng</th>
                   </tr>
                 </thead>
-                <tbody id="matrix-kb-sang"></tbody>
+                <tbody id="matrix-kb-body"></tbody>
               </table>
             </div>
           </div>
 
-          <!-- Mục 3 -->
-          <div class="card">
+          <!-- Mục 3: Đánh giá tiến độ -->
+          <div class="card" id="card-rating">
             <label class="title">3. Đánh giá chung thời gian nhận file và kịch bản sớm hay muộn, có ảnh hưởng tiến độ thực hiện công việc không.</label>
             <div class="note" style="font-style: normal; background:#f8fafc; padding:10px; border-radius:8px;">
               <div><b>Mức 1:</b> Muộn, ảnh hưởng trực tiếp, phải việc xử lý trên sóng</div>
@@ -298,18 +298,19 @@
             </div>
           </div>
 
-          <!-- Mục 4 -->
-          <div class="card">
+          <!-- Mục 4: Báo cáo toàn ca -->
+          <div class="card" id="card-final-summary">
             <label class="title">4. Báo cáo tình trạng thiết bị và tình hình thực hiện toàn bộ ca trực. <span class="req">*</span></label>
             <div class="note">(Nếu không có vấn đề gì đặc biệt, ghi "bình thường"; nếu có sự cố hay vướng mắc, lưu ý, đề nghị người báo cáo ghi rõ chi tiết)</div>
-            <textarea id="finalSummaryGroupA" rows="3" placeholder="Nhập bình thường hoặc ghi rõ chi tiết..."></textarea>
+            <textarea id="finalSummaryMain" rows="3" placeholder="Nhập bình thường hoặc ghi rõ chi tiết..."></textarea>
           </div>
         </div>
 
-        <!-- KHUNG CHỜ CHO CÁC VỊ TRÍ KHÁC -->
+        <!-- KHUNG CHỜ CHO CÁC CA KHÁC (Tin nhanh 24H, Thời sự, Khác...) -->
         <div id="page2-other-placeholder" class="card hidden">
-          <label class="title">Ghi chú ca trực cho vị trí đã chọn</label>
-          <textarea id="finalSummaryOther" rows="3" placeholder="Nhập tình hình ca trực..."></textarea>
+          <label class="title">Báo cáo tình trạng thiết bị và tình hình thực hiện toàn bộ ca trực <span class="req">*</span></label>
+          <div class="note">(Nếu không có vấn đề gì đặc biệt, ghi "bình thường"; nếu có sự cố hay vướng mắc, lưu ý, đề nghị người báo cáo ghi rõ chi tiết)</div>
+          <textarea id="finalSummaryOther" rows="3" placeholder="Nhập bình thường hoặc ghi rõ chi tiết..."></textarea>
         </div>
 
         <div class="btn-row">
@@ -371,6 +372,6 @@
     </button>
   </div>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>
