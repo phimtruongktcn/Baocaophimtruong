@@ -20,7 +20,6 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: #1f2937; padding-bottom: 75px; }
     
-    /* Header */
     .header {
       background: linear-gradient(135deg, #0b2447, #19376d);
       color: white; padding: 18px 16px; text-align: center;
@@ -30,7 +29,6 @@
     .header h1 { margin: 0; font-size: 18px; letter-spacing: 0.5px; text-transform: uppercase; }
     .header p { margin: 4px 0 0; font-size: 12px; opacity: 0.85; }
 
-    /* Container */
     .container { max-width: 600px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--card); border-radius: 12px; padding: 16px;
@@ -46,7 +44,6 @@
     }
     select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 
-    /* Radio & Checkbox list */
     .option-item {
       display: flex; align-items: center; padding: 10px 12px;
       border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 8px;
@@ -58,7 +55,6 @@
 
     .other-input { margin-top: 6px; padding: 8px 10px !important; font-size: 14px !important; }
 
-    /* Matrix Table cho Trang 2.1, 2.2, 2.4 */
     .matrix-wrap { overflow-x: auto; margin-top: 8px; }
     .matrix-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 340px; }
     .matrix-table th {
@@ -76,34 +72,29 @@
       width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;
     }
 
-    /* Rating 1-4 theo màu mức độ nghiêm trọng */
+    /* Rating 1-4 theo màu mức độ nghiêm trọng (Tương thích mọi trình duyệt) */
     .rating-row { display: flex; gap: 8px; margin-top: 10px; }
     .rating-btn {
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 11px 4px; border: 2px solid #d1d5db; border-radius: 10px;
       cursor: pointer; font-weight: 700; font-size: 14px; transition: 0.15s;
-      text-align: center; line-height: 1.25;
+      text-align: center; line-height: 1.25; user-select: none;
     }
     .rating-btn input { display: none; }
     .rating-btn small { font-size: 10.5px; font-weight: 600; margin-top: 2px; }
 
-    /* Mức 1: Đỏ */
     .rating-btn.lv-1 { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }
-    .rating-btn.lv-1:has(input:checked) { background: #dc2626; border-color: #991b1b; color: #ffffff; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35); }
+    .rating-btn.lv-1.selected { background: #dc2626; border-color: #991b1b; color: #ffffff; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35); }
 
-    /* Mức 2: Cam */
     .rating-btn.lv-2 { border-color: #fdba74; background: #fff7ed; color: #c2410c; }
-    .rating-btn.lv-2:has(input:checked) { background: #ea580c; border-color: #9a3412; color: #ffffff; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35); }
+    .rating-btn.lv-2.selected { background: #ea580c; border-color: #9a3412; color: #ffffff; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35); }
 
-    /* Mức 3: Vàng */
     .rating-btn.lv-3 { border-color: #fde047; background: #fefce8; color: #a16207; }
-    .rating-btn.lv-3:has(input:checked) { background: #eab308; border-color: #854d0e; color: #1f2937; box-shadow: 0 2px 6px rgba(234, 179, 8, 0.35); }
+    .rating-btn.lv-3.selected { background: #eab308; border-color: #854d0e; color: #1f2937; box-shadow: 0 2px 6px rgba(234, 179, 8, 0.35); }
 
-    /* Mức 4: Xanh lá */
     .rating-btn.lv-4 { border-color: #86efac; background: #f0fdf4; color: #15803d; }
-    .rating-btn.lv-4:has(input:checked) { background: #16a34a; border-color: #166534; color: #ffffff; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35); }
+    .rating-btn.lv-4.selected { background: #16a34a; border-color: #166534; color: #ffffff; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35); }
 
-    /* Buttons */
     .btn {
       width: 100%; padding: 14px; border: none; border-radius: 10px;
       font-size: 15px; font-weight: 700; cursor: pointer; text-align: center;
@@ -119,13 +110,11 @@
     }
     .btn-row { display: flex; gap: 10px; }
 
-    /* Step indicator */
     .step-badge {
       display: inline-block; background: #e0e7ff; color: var(--primary);
       font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-bottom: 10px;
     }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: 62px;
       background: white; display: flex; border-top: 1px solid #e5e7eb;
@@ -138,7 +127,6 @@
     .nav-btn.active { color: var(--primary); }
     .nav-btn span.icon { font-size: 20px; margin-bottom: 2px; }
 
-    /* Admin Dashboard Cards */
     .log-card {
       background: white; border-left: 5px solid var(--success);
       border-radius: 10px; padding: 14px; margin-bottom: 12px;
@@ -177,7 +165,6 @@
       <div id="form-page-1">
         <div class="step-badge">Trang 1 / 2 — Thông tin chung đầu ca</div>
 
-        <!-- Câu 1 -->
         <div class="card">
           <label class="title">1. Tên người nộp báo cáo <span class="req">*</span></label>
           <select id="staffName">
@@ -191,13 +178,11 @@
           </select>
         </div>
 
-        <!-- Câu 2 -->
         <div class="card">
           <label class="title">2. Thời gian vào ca trực <span class="req">*</span></label>
           <input type="time" id="shiftTime">
         </div>
 
-        <!-- Câu 3 -->
         <div class="card">
           <label class="title">3. Vị trí đảm nhiệm <span class="req">*</span></label>
           <label class="option-item"><input type="checkbox" name="role" value="Đạo diễn - trưởng ekip"><span>Đạo diễn - trưởng ekip</span></label>
@@ -212,7 +197,6 @@
           </label>
         </div>
 
-        <!-- Câu 4 -->
         <div class="card">
           <label class="title">4. Tình trạng thiết bị đầu ca trực, sau khi khởi động và vận hành thử <span class="req">*</span></label>
           <label class="option-item">
@@ -225,13 +209,11 @@
           </label>
         </div>
 
-        <!-- Câu 5 -->
         <div class="card hidden" id="issueCard" style="border: 1.5px solid var(--danger);">
           <label class="title" style="color: var(--danger);">5. Nêu rõ tình trạng sự cố thiết bị đầu ca trực, cách xử lý tạm thời, có khắc phục được hay không, có chuyển sang phương án dự phòng nào không... <span class="req">*</span></label>
           <textarea id="issueDetail" rows="3" placeholder="Mô tả chi tiết sự cố và phương án xử lý..."></textarea>
         </div>
 
-        <!-- Câu 6 -->
         <div class="card">
           <label class="title">6. Ca trực tiếp <span class="req">*</span></label>
           <label class="option-item"><input type="radio" name="program" value="Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H"><span>Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H</span></label>
@@ -244,16 +226,15 @@
           </label>
         </div>
 
-        <button type="button" class="btn btn-primary" onclick="goToPage2()">TIẾP THEO (SANG TRANG 2) ➔</button>
+        <button type="button" id="btnNextPage2" class="btn btn-primary" onclick="goToPage2()">TIẾP THEO (SANG TRANG 2) ➔</button>
       </div>
 
       <!-- ================= TRANG 2 ================= -->
       <div id="form-page-2" class="hidden">
         <div class="step-badge" id="page2-badge">Trang 2 / 2 — Báo cáo chi tiết theo ca trực</div>
 
-        <!-- TRANG 2.1, 2.2, 2.4: CA SÁNG / CA TRƯA / THỜI SỰ (Dạng bảng lưới) -->
+        <!-- TRANG 2.1, 2.2, 2.4: CA SÁNG / CA TRƯA / THỜI SỰ -->
         <div id="page2-matrix-section" class="hidden">
-          <!-- Mục 1: Thời gian nhận file -->
           <div class="card" id="card-file">
             <label class="title" id="title-file">1. Thời gian nhận được file ca trực sáng</label>
             <div class="note" id="note-file">Ghi chú: Bỏ qua mục này đối với vị trí Đạo diễn, Kỹ thuật âm thanh - ánh sáng và Quay phim</div>
@@ -274,7 +255,6 @@
             </div>
           </div>
 
-          <!-- Mục 2: Thời gian nhận kịch bản -->
           <div class="card" id="card-kb">
             <label class="title" id="title-kb">2. Thời gian nhận được kịch bản ca trực sáng</label>
             <div class="note">Ghi chú: Bỏ qua mục này đối với vị trí Quay phim</div>
@@ -295,7 +275,6 @@
             </div>
           </div>
 
-          <!-- Mục 3: Đánh giá tiến độ (4 ô màu riêng biệt) -->
           <div class="card">
             <label class="title">3. Đánh giá chung thời gian nhận file và kịch bản sớm hay muộn, có ảnh hưởng tiến độ thực hiện công việc không.</label>
             <div class="note" style="font-style: normal; background:#f8fafc; padding:10px; border-radius:8px; line-height: 1.5;">
@@ -305,15 +284,14 @@
               <div><b style="color:#16a34a;">■ Mức 4 (Xanh lá):</b> Sớm, đủ thời gian thao tác và kiểm tra trọn vẹn các file, kịch bản</div>
               <div style="font-style: italic; margin-top:4px; color:#4b5563;">Ghi chú: Bỏ qua mục này đối với vị trí Quay phim</div>
             </div>
-            <div class="rating-row">
-              <label class="rating-btn lv-1"><input type="radio" name="ratingMatrix" value="Mức 1"><span>Mức 1</span><small>Muộn (Lỗi)</small></label>
-              <label class="rating-btn lv-2"><input type="radio" name="ratingMatrix" value="Mức 2"><span>Mức 2</span><small>Muộn (Kịp)</small></label>
-              <label class="rating-btn lv-3"><input type="radio" name="ratingMatrix" value="Mức 3"><span>Mức 3</span><small>Bình thường</small></label>
-              <label class="rating-btn lv-4"><input type="radio" name="ratingMatrix" value="Mức 4"><span>Mức 4</span><small>Sớm</small></label>
+            <div class="rating-row" id="rating-group-matrix">
+              <label class="rating-btn lv-1" onclick="selectRating(this, 'ratingMatrix')"><input type="radio" name="ratingMatrix" value="Mức 1"><span>Mức 1</span><small>Muộn (Lỗi)</small></label>
+              <label class="rating-btn lv-2" onclick="selectRating(this, 'ratingMatrix')"><input type="radio" name="ratingMatrix" value="Mức 2"><span>Mức 2</span><small>Muộn (Kịp)</small></label>
+              <label class="rating-btn lv-3" onclick="selectRating(this, 'ratingMatrix')"><input type="radio" name="ratingMatrix" value="Mức 3"><span>Mức 3</span><small>Bình thường</small></label>
+              <label class="rating-btn lv-4" onclick="selectRating(this, 'ratingMatrix')"><input type="radio" name="ratingMatrix" value="Mức 4"><span>Mức 4</span><small>Sớm</small></label>
             </div>
           </div>
 
-          <!-- Mục 4: Báo cáo toàn ca -->
           <div class="card">
             <label class="title">4. Báo cáo tình trạng thiết bị và tình hình thực hiện toàn bộ ca trực. <span class="req">*</span></label>
             <div class="note">(Nếu không có vấn đề gì đặc biệt, ghi "bình thường"; nếu có sự cố hay vướng mắc, lưu ý, đề nghị người báo cáo ghi rõ chi tiết)</div>
@@ -323,7 +301,6 @@
 
         <!-- TRANG 2.3: TIN NHANH 24H -->
         <div id="page2-tinnhanh-section" class="hidden">
-          <!-- Mục 1 -->
           <div class="card">
             <label class="title">1. Thời gian nhận được file chương trình Tin nhanh 24H</label>
             <div class="note">Ghi chú: Bỏ qua mục này đối với vị trí Kỹ thuật âm thanh - ánh sáng và Quay phim</div>
@@ -331,7 +308,6 @@
             <input type="time" id="tnFileTime">
           </div>
 
-          <!-- Mục 2 -->
           <div class="card">
             <label class="title">2. Thời gian nhận được kịch bản chương trình Tin nhanh 24H</label>
             <div class="note">Ghi chú: Bỏ qua mục này đối với vị trí Quay phim</div>
@@ -339,7 +315,6 @@
             <input type="time" id="tnScriptTime">
           </div>
 
-          <!-- Mục 3: Đánh giá tiến độ (4 ô màu riêng biệt) -->
           <div class="card">
             <label class="title">3. Đánh giá chung thời gian nhận file và kịch bản sớm hay muộn, có ảnh hưởng tiến độ thực hiện công việc không.</label>
             <div class="note" style="font-style: normal; background:#f8fafc; padding:10px; border-radius:8px; line-height: 1.5;">
@@ -349,15 +324,14 @@
               <div><b style="color:#16a34a;">■ Mức 4 (Xanh lá):</b> Sớm, đủ thời gian thao tác và kiểm tra trọn vẹn các file, kịch bản</div>
               <div style="font-style: italic; margin-top:4px; color:#4b5563;">Ghi chú: Bỏ qua mục này đối với vị trí Quay phim</div>
             </div>
-            <div class="rating-row">
-              <label class="rating-btn lv-1"><input type="radio" name="ratingTinNhanh" value="Mức 1"><span>Mức 1</span><small>Muộn (Lỗi)</small></label>
-              <label class="rating-btn lv-2"><input type="radio" name="ratingTinNhanh" value="Mức 2"><span>Mức 2</span><small>Muộn (Kịp)</small></label>
-              <label class="rating-btn lv-3"><input type="radio" name="ratingTinNhanh" value="Mức 3"><span>Mức 3</span><small>Bình thường</small></label>
-              <label class="rating-btn lv-4"><input type="radio" name="ratingTinNhanh" value="Mức 4"><span>Mức 4</span><small>Sớm</small></label>
+            <div class="rating-row" id="rating-group-tn">
+              <label class="rating-btn lv-1" onclick="selectRating(this, 'ratingTinNhanh')"><input type="radio" name="ratingTinNhanh" value="Mức 1"><span>Mức 1</span><small>Muộn (Lỗi)</small></label>
+              <label class="rating-btn lv-2" onclick="selectRating(this, 'ratingTinNhanh')"><input type="radio" name="ratingTinNhanh" value="Mức 2"><span>Mức 2</span><small>Muộn (Kịp)</small></label>
+              <label class="rating-btn lv-3" onclick="selectRating(this, 'ratingTinNhanh')"><input type="radio" name="ratingTinNhanh" value="Mức 3"><span>Mức 3</span><small>Bình thường</small></label>
+              <label class="rating-btn lv-4" onclick="selectRating(this, 'ratingTinNhanh')"><input type="radio" name="ratingTinNhanh" value="Mức 4"><span>Mức 4</span><small>Sớm</small></label>
             </div>
           </div>
 
-          <!-- Mục 4 -->
           <div class="card">
             <label class="title">4. Báo cáo tình trạng thiết bị và tình hình thực hiện toàn bộ ca trực. <span class="req">*</span></label>
             <div class="note">(Nếu không có vấn đề gì đặc biệt, ghi "bình thường"; nếu có sự cố hay vướng mắc, lưu ý, đề nghị người báo cáo ghi rõ chi tiết)</div>
@@ -387,7 +361,7 @@
       <h3 style="margin-top:0;">Khu Vực Quản Lý Ekip</h3>
       <p style="font-size: 13px; color: #6b7280;">Nhập mã PIN đạo diễn / trưởng ekip</p>
       <input type="password" id="adminPin" inputmode="numeric" placeholder="Nhập mã PIN..." style="text-align: center; font-size: 20px; letter-spacing: 4px; margin-bottom: 12px;">
-      <button class="btn btn-primary" onclick="unlockAdmin()">MỞ BẢNG ĐIỀU KHIỂN</button>
+      <button type="button" class="btn btn-primary" onclick="unlockAdmin()">MỞ BẢNG ĐIỀU KHIỂN</button>
     </div>
 
     <div id="admin-content" class="hidden">
@@ -395,8 +369,8 @@
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap: 6px;">
           <strong style="font-size: 15px;">Tổng hợp (<span id="totalCount">0</span> lượt)</strong>
           <div style="display:flex; gap: 6px;">
-            <button class="btn-sm" onclick="toggleChangePin()">🔑 Đổi PIN</button>
-            <button class="btn-sm" onclick="requestNotifPermission()">🔔 Thông báo</button>
+            <button type="button" class="btn-sm" onclick="toggleChangePin()">🔑 Đổi PIN</button>
+            <button type="button" class="btn-sm" onclick="requestNotifPermission()">🔔 Thông báo</button>
           </div>
         </div>
 
@@ -406,13 +380,13 @@
           <input type="password" id="newPinInput" inputmode="numeric" placeholder="Mã PIN mới (tối thiểu 4 số)..." style="margin-bottom:8px; padding:9px; font-size:14px;">
           <input type="password" id="confirmPinInput" inputmode="numeric" placeholder="Nhập lại mã PIN mới..." style="margin-bottom:10px; padding:9px; font-size:14px;">
           <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary" style="padding:10px; font-size:14px;" onclick="saveNewPin()">Lưu PIN mới</button>
-            <button class="btn btn-outline" style="padding:10px; font-size:14px;" onclick="toggleChangePin()">Hủy</button>
+            <button type="button" class="btn btn-primary" style="padding:10px; font-size:14px;" onclick="saveNewPin()">Lưu PIN mới</button>
+            <button type="button" class="btn btn-outline" style="padding:10px; font-size:14px;" onclick="toggleChangePin()">Hủy</button>
           </div>
         </div>
 
-        <button class="btn btn-success" onclick="exportToExcel()">📥 XUẤT FILE EXCEL (.CSV)</button>
-        <button class="btn btn-outline" onclick="syncGoogleSheets()">☁️ ĐẨY DỮ LIỆU SANG GOOGLE SHEETS</button>
+        <button type="button" class="btn btn-success" onclick="exportToExcel()">📥 XUẤT FILE EXCEL (.CSV)</button>
+        <button type="button" class="btn btn-outline" onclick="syncGoogleSheets()">☁️ ĐẨY DỮ LIỆU SANG GOOGLE SHEETS</button>
       </div>
 
       <div id="reportList"></div>
@@ -421,19 +395,24 @@
 
   <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG -->
   <div class="bottom-nav">
-    <button class="nav-btn active" id="nav-form" onclick="switchTab('form')">
+    <button type="button" class="nav-btn active" id="nav-form" onclick="switchTab('form')">
       <span class="icon">📝</span>
       <span>Điểm danh ca</span>
     </button>
-    <button class="nav-btn" id="nav-admin" onclick="switchTab('admin')">
+    <button type="button" class="nav-btn" id="nav-admin" onclick="switchTab('admin')">
       <span class="icon">📊</span>
       <span>Quản lý & Xuất file</span>
     </button>
   </div>
 
   <script>
+    // Tự động gỡ bỏ Service Worker cũ đang kẹt cache
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js');
+      navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        for (let registration of registrations) {
+          registration.unregister();
+        }
+      });
     }
 
     function getSavedPin() {
@@ -468,12 +447,21 @@
 
     function buildMatrixTable(tbodyId, prefix, programList) {
       const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
       tbody.innerHTML = programList.map((prog) => {
         const cells = TIME_SLOTS.map((slot) => 
           `<td><input type="checkbox" name="${prefix}" data-prog="${prog}" value="${slot}"></td>`
         ).join('');
         return `<tr><td>${prog}</td>${cells}</tr>`;
       }).join('');
+    }
+
+    function selectRating(labelEl, groupName) {
+      const parent = labelEl.parentElement;
+      parent.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('selected'));
+      labelEl.classList.add('selected');
+      const radio = labelEl.querySelector('input[type="radio"]');
+      if (radio) radio.checked = true;
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -511,7 +499,8 @@
       const name = document.getElementById('staffName').value;
       const shiftTime = document.getElementById('shiftTime').value;
       const roles = getSelectedRoles();
-      const status = document.querySelector('input[name="status"]:checked').value;
+      const statusEl = document.querySelector('input[name="status"]:checked');
+      const status = statusEl ? statusEl.value : 'Ổn định';
       const issue = document.getElementById('issueDetail').value.trim();
       const programRadio = document.querySelector('input[name="program"]:checked');
 
@@ -726,6 +715,7 @@
       }
 
       this.reset();
+      document.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('selected'));
       toggleIssue(false);
       backToPage1();
       const hh = String(now.getHours()).padStart(2, '0');
