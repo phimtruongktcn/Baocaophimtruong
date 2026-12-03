@@ -21,6 +21,12 @@ const NOON_PROGRAMS = [
   "Người đưa tin 24H quốc tế"
 ];
 
+// Danh sách chương trình cho Trang 2.4 (Thời sự)
+const THOI_SU_PROGRAMS = [
+  "Tin trong nước",
+  "Tin quốc tế"
+];
+
 const TIME_SLOTS = [
   "Trước 30-20 phút",
   "Trước 20-10 phút",
@@ -88,6 +94,7 @@ function goToPage2() {
   const isMorning = selectedProgram === "Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H";
   const isNoon = selectedProgram === "Bản tin trưa - Người đưa tin 24H";
   const isTinNhanh = selectedProgram === "Tin nhanh 24H";
+  const isThoiSu = selectedProgram === "Thời sự";
 
   document.getElementById('form-page-1').classList.add('hidden');
   document.getElementById('form-page-2').classList.remove('hidden');
@@ -104,7 +111,7 @@ function goToPage2() {
   document.getElementById('finalSummaryTinNhanh').removeAttribute('required');
   document.getElementById('finalSummaryOther').removeAttribute('required');
 
-  if (isMorning || isNoon) {
+  if (isMorning || isNoon || isThoiSu) {
     matrixSection.classList.remove('hidden');
     document.getElementById('finalSummaryMain').setAttribute('required', 'true');
 
@@ -116,7 +123,7 @@ function goToPage2() {
       document.getElementById('title-kb').innerText = "2. Thời gian nhận được kịch bản ca trực sáng";
       buildMatrixTable('matrix-file-body', 'fileMatrix', MORNING_PROGRAMS);
       buildMatrixTable('matrix-kb-body', 'kbMatrix', MORNING_PROGRAMS);
-    } else {
+    } else if (isNoon) {
       // Trang 2.2: Ca trực trưa
       document.getElementById('page2-badge').innerText = "Trang 2.2 / 2 — Ca trực trưa";
       document.getElementById('title-file').innerText = "1. Thời gian nhận được file ca trực trưa";
@@ -124,6 +131,14 @@ function goToPage2() {
       document.getElementById('title-kb').innerText = "2. Thời gian nhận được kịch bản ca trực trưa";
       buildMatrixTable('matrix-file-body', 'fileMatrix', NOON_PROGRAMS);
       buildMatrixTable('matrix-kb-body', 'kbMatrix', NOON_PROGRAMS);
+    } else {
+      // Trang 2.4: Thời sự
+      document.getElementById('page2-badge').innerText = "Trang 2.4 / 2 — Chương trình Thời sự";
+      document.getElementById('title-file').innerText = "1. Thời gian nhận được file chương trình Thời sự";
+      document.getElementById('note-file').innerText = "Ghi chú: Bỏ qua mục này đối với vị trí Kỹ thuật âm thanh - ánh sáng và Quay phim";
+      document.getElementById('title-kb').innerText = "2. Thời gian nhận được kịch bản chương trình Thời sự";
+      buildMatrixTable('matrix-file-body', 'fileMatrix', THOI_SU_PROGRAMS);
+      buildMatrixTable('matrix-kb-body', 'kbMatrix', THOI_SU_PROGRAMS);
     }
   } else if (isTinNhanh) {
     // Trang 2.3: Tin nhanh 24H
@@ -131,7 +146,7 @@ function goToPage2() {
     document.getElementById('page2-badge').innerText = "Trang 2.3 / 2 — Tin nhanh 24H";
     document.getElementById('finalSummaryTinNhanh').setAttribute('required', 'true');
   } else {
-    // Các ca còn lại (Thời sự, Khác...)
+    // Mục Khác
     otherSection.classList.remove('hidden');
     document.getElementById('page2-badge').innerText = "Trang 2 / 2 — Báo cáo chi tiết ca trực";
     document.getElementById('finalSummaryOther').setAttribute('required', 'true');
@@ -230,8 +245,9 @@ document.getElementById('reportForm').addEventListener('submit', function(e) {
     program = document.getElementById('progOtherText').value.trim() || 'Ca khác';
   }
 
-  const isMorningOrNoon = (selectedProgram === "Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H") ||
-                          (selectedProgram === "Bản tin trưa - Người đưa tin 24H");
+  const isMatrixProgram = (selectedProgram === "Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H") ||
+                          (selectedProgram === "Bản tin trưa - Người đưa tin 24H") ||
+                          (selectedProgram === "Thời sự");
   const isTinNhanh = (selectedProgram === "Tin nhanh 24H");
 
   let fileTime = '';
@@ -239,7 +255,7 @@ document.getElementById('reportForm').addEventListener('submit', function(e) {
   let rating = '';
   let finalReport = '';
 
-  if (isMorningOrNoon) {
+  if (isMatrixProgram) {
     fileTime = collectMatrixData('fileMatrix');
     scriptTime = collectMatrixData('kbMatrix');
     const ratingEl = document.querySelector('input[name="ratingMatrix"]:checked');
