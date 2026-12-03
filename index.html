@@ -226,7 +226,7 @@
           <label class="title">6. Ca trực tiếp <span class="req">*</span></label>
           <label class="option-item"><input type="radio" name="program" value="Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H"><span>Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H</span></label>
           <label class="option-item"><input type="radio" name="program" value="Bản tin trưa - Người đưa tin 24H"><span>Bản tin trưa - Người đưa tin 24H</span></label>
-          <label class="option-item"><input type="radio" name="program" value="Tin nhanh 24H"><span>Tin nhanh 24H</span></label>
+          <label class="option-item"><input type="radio" name="program" value="Bản tin địa phương"><span>Bản tin địa phương</span></label>
           <label class="option-item"><input type="radio" name="program" value="Thời sự"><span>Thời sự</span></label>
           <label class="option-item">
             <input type="radio" name="program" id="progOtherRadio" value="Khác">
@@ -306,16 +306,17 @@
           </div>
         </div>
 
+        <!-- TRANG 2.3: BẢN TIN ĐỊA PHƯƠNG -->
         <div id="page2-tinnhanh-section" class="hidden">
           <div class="card">
-            <label class="title">1. Thời gian nhận được file chương trình Tin nhanh 24H</label>
+            <label class="title">1. Thời gian nhận được file chương trình Bản tin địa phương</label>
             <div class="note">Ghi chú: Bỏ qua mục này đối với vị trí Kỹ thuật âm thanh - ánh sáng và Quay phim</div>
             <div style="font-size: 13px; color: #4b5563; margin-bottom: 6px;">Giờ</div>
             <input type="time" id="tnFileTime">
           </div>
 
           <div class="card">
-            <label class="title">2. Thời gian nhận được kịch bản chương trình Tin nhanh 24H</label>
+            <label class="title">2. Thời gian nhận được kịch bản chương trình Bản tin địa phương</label>
             <div class="note">Ghi chú: Bỏ qua mục này đối với vị trí Quay phim</div>
             <div style="font-size: 13px; color: #4b5563; margin-bottom: 6px;">Giờ</div>
             <input type="time" id="tnScriptTime">
@@ -450,7 +451,6 @@
       if (radio) radio.checked = true;
     }
 
-    // Tải dữ liệu chung từ đám mây
     async function fetchCloudData(showAlert = false) {
       if (!API_URL || API_URL.includes("DÁN_URL")) {
         cloudReports = JSON.parse(localStorage.getItem('thvl_reports') || '[]');
@@ -476,7 +476,6 @@
       }
     }
 
-    // Kiểm tra xem có báo cáo sự cố mới từ máy khác gửi lên không để báo động
     function checkIncomingAlerts(reports) {
       const latestAlert = reports.find(r => r.status === 'Không ổn định');
       if (latestAlert && String(latestAlert.id) !== String(lastKnownAlertId)) {
@@ -492,7 +491,6 @@
       const mm = String(now.getMinutes()).padStart(2, '0');
       document.getElementById('shiftTime').value = `${hh}:${mm}`;
       fetchCloudData(false);
-      // Tự động kiểm tra dữ liệu mới mỗi 30 giây
       setInterval(() => fetchCloudData(false), 30000);
     });
 
@@ -537,18 +535,18 @@
       const selectedProgram = programRadio.value;
       const isMorning = selectedProgram === "Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H";
       const isNoon = selectedProgram === "Bản tin trưa - Người đưa tin 24H";
-      const isTinNhanh = selectedProgram === "Tin nhanh 24H";
+      const isBanTinDiaPhuong = selectedProgram === "Bản tin địa phương";
       const isThoiSu = selectedProgram === "Thời sự";
 
       document.getElementById('form-page-1').classList.add('hidden');
       document.getElementById('form-page-2').classList.remove('hidden');
 
       const matrixSection = document.getElementById('page2-matrix-section');
-      const tinNhanhSection = document.getElementById('page2-tinnhanh-section');
+      const banTinDiaPhuongSection = document.getElementById('page2-tinnhanh-section');
       const otherSection = document.getElementById('page2-other-placeholder');
 
       matrixSection.classList.add('hidden');
-      tinNhanhSection.classList.add('hidden');
+      banTinDiaPhuongSection.classList.add('hidden');
       otherSection.classList.add('hidden');
       document.getElementById('finalSummaryMain').removeAttribute('required');
       document.getElementById('finalSummaryTinNhanh').removeAttribute('required');
@@ -580,9 +578,9 @@
           buildMatrixTable('matrix-file-body', 'fileMatrix', THOI_SU_PROGRAMS);
           buildMatrixTable('matrix-kb-body', 'kbMatrix', THOI_SU_PROGRAMS);
         }
-      } else if (isTinNhanh) {
-        tinNhanhSection.classList.remove('hidden');
-        document.getElementById('page2-badge').innerText = "Trang 2.3 / 2 — Tin nhanh 24H";
+      } else if (isBanTinDiaPhuong) {
+        banTinDiaPhuongSection.classList.remove('hidden');
+        document.getElementById('page2-badge').innerText = "Trang 2.3 / 2 — Bản tin địa phương";
         document.getElementById('finalSummaryTinNhanh').setAttribute('required', 'true');
       } else {
         otherSection.classList.remove('hidden');
@@ -717,7 +715,7 @@
       const isMatrixProgram = (selectedProgram === "Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H") ||
                               (selectedProgram === "Bản tin trưa - Người đưa tin 24H") ||
                               (selectedProgram === "Thời sự");
-      const isTinNhanh = (selectedProgram === "Tin nhanh 24H");
+      const isBanTinDiaPhuong = (selectedProgram === "Bản tin địa phương");
 
       let fileTime = '';
       let scriptTime = '';
@@ -730,7 +728,7 @@
         const ratingEl = document.querySelector('input[name="ratingMatrix"]:checked');
         rating = ratingEl ? ratingEl.value : '';
         finalReport = document.getElementById('finalSummaryMain').value.trim();
-      } else if (isTinNhanh) {
+      } else if (isBanTinDiaPhuong) {
         fileTime = document.getElementById('tnFileTime').value;
         scriptTime = document.getElementById('tnScriptTime').value;
         const ratingEl = document.querySelector('input[name="ratingTinNhanh"]:checked');
