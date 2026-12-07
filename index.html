@@ -38,7 +38,7 @@
     .note { font-size: 12.5px; font-style: italic; color: #4b5563; margin-bottom: 12px; line-height: 1.4; }
     .req { color: var(--danger); }
 
-    select, input[type="time"], input[type="date"], input[type="password"], textarea {
+    select, input[type="time"], input[type="date"], input[type="password"], input[type="text"], textarea {
       width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px;
       font-size: 15px; background: #fff; outline: none; transition: border-color 0.2s, background-color 0.2s;
     }
@@ -67,6 +67,61 @@
     .option-item:active { background: #eff6ff; }
     .option-item input { margin-right: 10px; width: 18px; height: 18px; accent-color: var(--primary); }
     .option-item span { font-size: 14px; }
+
+    /* Khung kiểm tra đi trễ của Đạo diễn - trưởng ekip */
+    .director-late-box {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 12px;
+      margin: -2px 0 12px 12px;
+      animation: fadeInDown 0.2s ease-out;
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .director-late-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .director-late-sub {
+      font-size: 12px;
+      color: #78350f;
+      font-style: italic;
+      margin-bottom: 10px;
+    }
+    .late-check-item {
+      display: flex;
+      align-items: center;
+      padding: 8px 10px;
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: 7px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .late-check-item.checked {
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #991b1b;
+      font-weight: 600;
+    }
+    .late-check-item input {
+      margin-right: 9px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--danger);
+    }
+    .late-check-item span {
+      font-size: 13.5px;
+    }
 
     /* Nhóm checkbox nhanh phân loại sự cố */
     .issue-tags-grid {
@@ -301,7 +356,27 @@
 
         <div class="card">
           <label class="title">3. Vị trí đảm nhiệm <span class="req">*</span></label>
-          <label class="option-item"><input type="checkbox" name="role" value="Đạo diễn - trưởng ekip"><span>Đạo diễn - trưởng ekip</span></label>
+          
+          <label class="option-item">
+            <input type="checkbox" id="roleDirectorCheck" name="role" value="Đạo diễn - trưởng ekip" onchange="toggleDirectorPanel(this.checked)">
+            <span style="font-weight: 600; color: var(--primary);">Đạo diễn - trưởng ekip</span>
+          </label>
+
+          <!-- DANH SÁCH KIỂM TRA ĐI TRỄ DÀNH RIÊNG CHO ĐẠO DIỄN - TRƯỞNG EKIP -->
+          <div id="directorLatePanel" class="director-late-box hidden">
+            <div class="director-late-title">⏱️ Quản lý chung: Kiểm tra vị trí đi trễ</div>
+            <div class="director-late-sub">(Tick chọn các vị trí vào ca trễ; nếu ekip có mặt đầy đủ đúng giờ thì bỏ trống)</div>
+            
+            <label class="late-check-item"><input type="checkbox" name="lateRole" value="Kỹ thuật âm thanh - ánh sáng" onchange="toggleLateItemStyle(this)"><span>Kỹ thuật âm thanh - ánh sáng</span></label>
+            <label class="late-check-item"><input type="checkbox" name="lateRole" value="Kỹ thuật vận hành màn hình LED" onchange="toggleLateItemStyle(this)"><span>Kỹ thuật vận hành màn hình LED</span></label>
+            <label class="late-check-item"><input type="checkbox" name="lateRole" value="Kỹ thuật vận hành phim trường ảo" onchange="toggleLateItemStyle(this)"><span>Kỹ thuật vận hành phim trường ảo</span></label>
+            <label class="late-check-item"><input type="checkbox" name="lateRole" value="Kỹ thuật vận hành máy phát file" onchange="toggleLateItemStyle(this)"><span>Kỹ thuật vận hành máy phát file</span></label>
+            <label class="late-check-item"><input type="checkbox" name="lateRole" value="Quay phim" onchange="toggleLateItemStyle(this)"><span>Quay phim</span></label>
+            <label class="late-check-item"><input type="checkbox" name="lateRole" value="Phát thanh viên" onchange="toggleLateItemStyle(this)"><span>Phát thanh viên</span></label>
+            
+            <input type="text" id="lateNoteText" class="other-input" placeholder="Ghi chú thêm về giờ trễ / lý do (nếu có)...">
+          </div>
+
           <label class="option-item"><input type="checkbox" name="role" value="Kỹ thuật âm thanh - ánh sáng"><span>Kỹ thuật âm thanh - ánh sáng</span></label>
           <label class="option-item"><input type="checkbox" name="role" value="Kỹ thuật vận hành màn hình LED"><span>Kỹ thuật vận hành màn hình LED</span></label>
           <label class="option-item"><input type="checkbox" name="role" value="Kỹ thuật vận hành phim trường ảo"><span>Kỹ thuật vận hành phim trường ảo</span></label>
@@ -538,7 +613,7 @@
           </div>
 
           <button type="button" id="btnFilterIssue" class="filter-toggle-btn" onclick="toggleIssueFilter()">
-            <span>🚨 Chỉ hiện ca có sự cố / Mức 1–2 / Không ổn định</span>
+            <span>🚨 Chỉ hiện ca có sự cố / Đi trễ / Mức 1–2</span>
           </button>
         </div>
 
@@ -600,6 +675,27 @@
       "Bản tin địa phương",
       "Thời sự"
     ];
+
+    function toggleDirectorPanel(isChecked) {
+      const panel = document.getElementById('directorLatePanel');
+      if (isChecked) {
+        panel.classList.remove('hidden');
+      } else {
+        panel.classList.add('hidden');
+        document.querySelectorAll('input[name="lateRole"]').forEach(cb => {
+          cb.checked = false;
+          toggleLateItemStyle(cb);
+        });
+        document.getElementById('lateNoteText').value = '';
+      }
+    }
+
+    function toggleLateItemStyle(cb) {
+      const label = cb.closest('.late-check-item');
+      if (label) {
+        label.classList.toggle('checked', cb.checked);
+      }
+    }
 
     function quickFillNormal(textareaId) {
       const el = document.getElementById(textareaId);
@@ -758,7 +854,24 @@
 
     function getSelectedRoles() {
       let roles = [];
-      document.querySelectorAll('input[name="role"]:checked').forEach(cb => roles.push(cb.value));
+      document.querySelectorAll('input[name="role"]:checked').forEach(cb => {
+        if (cb.value === 'Đạo diễn - trưởng ekip') {
+          const lateList = [];
+          document.querySelectorAll('input[name="lateRole"]:checked').forEach(lcb => lateList.push(lcb.value));
+          const lateNote = document.getElementById('lateNoteText').value.trim();
+
+          if (lateList.length > 0 || lateNote) {
+            let summary = `Đi trễ: ${lateList.length > 0 ? lateList.join(', ') : 'Có ghi chú'}`;
+            if (lateNote) summary += ` - ${lateNote}`;
+            roles.push(`Đạo diễn - trưởng ekip (${summary})`);
+          } else {
+            roles.push(`Đạo diễn - trưởng ekip (Ekip đúng giờ)`);
+          }
+        } else {
+          roles.push(cb.value);
+        }
+      });
+
       if (document.getElementById('roleOtherCheck').checked) {
         const otherRole = document.getElementById('roleOtherText').value.trim();
         if (otherRole) roles.push(otherRole);
@@ -1070,6 +1183,7 @@
 
         this.reset();
         document.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('selected'));
+        toggleDirectorPanel(false);
         toggleIssue(false);
         backToPage1();
         const hh = String(now.getHours()).padStart(2, '0');
@@ -1086,9 +1200,10 @@
     function isReportUrgentOrLate(r) {
       const isErr = r.status === 'Không ổn định';
       const isLateRating = r.rating === 'Mức 1' || r.rating === 'Mức 2';
+      const isStaffLate = String(r.roles || '').includes('Đi trễ:');
       const combinedTime = `${r.fileTime || ''} ${r.scriptTime || ''}`;
       const isCriticalTime = combinedTime.includes('5 - 1 phút') || combinedTime.includes('Sau khi lên sóng');
-      return isErr || isLateRating || isCriticalTime;
+      return isErr || isLateRating || isStaffLate || isCriticalTime;
     }
 
     function renderReports() {
@@ -1127,7 +1242,8 @@
 
       container.innerHTML = sorted.map(r => {
         const isErr = r.status === 'Không ổn định';
-        const isWarn = !isErr && (r.rating === 'Mức 1' || r.rating === 'Mức 2');
+        const isStaffLate = String(r.roles || '').includes('Đi trễ:');
+        const isWarn = !isErr && (r.rating === 'Mức 1' || r.rating === 'Mức 2' || isStaffLate);
         const safeName = String(r.name || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
         return `
           <div class="log-card ${isErr ? 'alert' : (isWarn ? 'warn' : '')}">
@@ -1142,6 +1258,7 @@
               <div>🛠 <b>Vị trí:</b> ${r.roles}</div>
               <div>📺 <b>Ca trực:</b> ${r.program}</div>
               <div>⏰ <b>Vào ca:</b> ${r.shiftTime} <span style="color:#6b7280; font-size:11px;">(${r.timestamp})</span></div>
+              ${isStaffLate ? `<div style="margin-top:6px; padding:7px 9px; background:#fef3c7; border-left:3px solid #d97706; border-radius:6px; color:#92400e;"><b>⏱️ Ghi nhận đi trễ:</b> ${r.roles.match(/Đi trễ:[^)]+/)?.[0] || 'Có vị trí đi trễ'}</div>` : ''}
               ${isErr ? `<div style="margin-top:6px; padding:8px; background:#ffe3e3; border-radius:6px; color:#9b0000;"><b>🚨 Sự cố đầu ca:</b> ${r.issue}</div>` : ''}
               ${r.fileTime ? `<div>📂 <b>Nhận file:</b> ${r.fileTime}</div>` : ''}
               ${r.scriptTime ? `<div>📄 <b>Nhận kịch bản:</b> ${r.scriptTime}</div>` : ''}
