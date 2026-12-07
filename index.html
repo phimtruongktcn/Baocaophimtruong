@@ -445,16 +445,7 @@
             <div class="note" id="note-file">Ghi chú: Bỏ qua mục này đối với vị trí Đạo diễn, Kỹ thuật âm thanh - ánh sáng và Quay phim</div>
             <div class="matrix-wrap">
               <table class="matrix-table">
-                <thead>
-                  <tr>
-                    <th></th>
-                    <th>Trước giờ lên sóng 30 - 20 phút</th>
-                    <th style="color:#15803d;">Trước giờ lên sóng 20 - 10 phút</th>
-                    <th style="color:#a16207;">Trước giờ lên sóng 10 - 5 phút</th>
-                    <th style="color:#c2410c;">Trước giờ lên sóng 5 - 1 phút</th>
-                    <th style="color:#b91c1c;">Sau khi lên sóng</th>
-                  </tr>
-                </thead>
+                <thead id="matrix-file-head"></thead>
                 <tbody id="matrix-file-body"></tbody>
               </table>
             </div>
@@ -465,16 +456,7 @@
             <div class="note">Ghi chú: Bỏ qua mục này đối với vị trí Quay phim</div>
             <div class="matrix-wrap">
               <table class="matrix-table">
-                <thead>
-                  <tr>
-                    <th></th>
-                    <th>Trước giờ lên sóng 30 - 20 phút</th>
-                    <th style="color:#15803d;">Trước giờ lên sóng 20 - 10 phút</th>
-                    <th style="color:#a16207;">Trước giờ lên sóng 10 - 5 phút</th>
-                    <th style="color:#c2410c;">Trước giờ lên sóng 5 - 1 phút</th>
-                    <th style="color:#b91c1c;">Sau khi lên sóng</th>
-                  </tr>
-                </thead>
+                <thead id="matrix-kb-head"></thead>
                 <tbody id="matrix-kb-body"></tbody>
               </table>
             </div>
@@ -668,7 +650,23 @@
     const MORNING_PROGRAMS = ["Chào buổi sáng", "Nhịp sống thể thao", "Người đưa tin 24H trong nước", "Người đưa tin 24H quốc tế"];
     const NOON_PROGRAMS = ["Bản tin trưa", "Người đưa tin 24H trong nước", "Người đưa tin 24H quốc tế"];
     const THOI_SU_PROGRAMS = ["Tin trong nước", "Tin quốc tế"];
-    const TIME_SLOTS = ["Trước 30-20 phút", "Trước 20-10 phút", "Trước 10-5 phút", "Trước 5-1 phút", "Sau khi lên sóng"];
+
+    const MORNING_SLOTS = [
+      { header: "05h00 - 05h40", value: "05h00 - 05h40" },
+      { header: "05h41 - 05h50", value: "05h41 - 05h50" },
+      { header: "05h51 - 05h55", value: "05h51 - 05h55" },
+      { header: "05h56 - 06h00", value: "05h56 - 06h00" },
+      { header: "Sau 06h00", value: "Sau 06h00" }
+    ];
+
+    const DEFAULT_SLOTS = [
+      { header: "Trước giờ lên sóng 30 - 20 phút", value: "Trước 30-20 phút" },
+      { header: "Trước giờ lên sóng 20 - 10 phút", value: "Trước 20-10 phút" },
+      { header: "Trước giờ lên sóng 10 - 5 phút", value: "Trước 10-5 phút" },
+      { header: "Trước giờ lên sóng 5 - 1 phút", value: "Trước 5-1 phút" },
+      { header: "Sau khi lên sóng", value: "Sau khi lên sóng" }
+    ];
+
     const FIXED_PROGRAMS = [
       "Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H",
       "Bản tin trưa - Người đưa tin 24H",
@@ -763,12 +761,23 @@
       }
     }
 
-    function buildMatrixTable(tbodyId, prefix, programList) {
+    function buildMatrixTable(theadId, tbodyId, prefix, programList, slots) {
+      const thead = document.getElementById(theadId);
       const tbody = document.getElementById(tbodyId);
+      const thColors = ["", "#15803d", "#a16207", "#c2410c", "#b91c1c"];
+
+      if (thead) {
+        const thCells = slots.map((s, idx) => {
+          const style = thColors[idx] ? ` style="color:${thColors[idx]};"` : "";
+          return `<th${style}>${s.header}</th>`;
+        }).join('');
+        thead.innerHTML = `<tr><th></th>${thCells}</tr>`;
+      }
+
       if (!tbody) return;
       tbody.innerHTML = programList.map((prog) => {
-        const cells = TIME_SLOTS.map((slot, cIdx) => 
-          `<td><input type="checkbox" class="matrix-cb slot-${cIdx}" name="${prefix}" data-prog="${prog}" value="${slot}" onchange="handleSingleSelectPerRow(this)"></td>`
+        const cells = slots.map((slot, cIdx) => 
+          `<td><input type="checkbox" class="matrix-cb slot-${cIdx}" name="${prefix}" data-prog="${prog}" value="${slot.value}" onchange="handleSingleSelectPerRow(this)"></td>`
         ).join('');
         return `<tr><td>${prog}</td>${cells}</tr>`;
       }).join('');
@@ -939,22 +948,22 @@
           document.getElementById('title-file').innerText = "1. Thời gian nhận được file ca trực sáng";
           document.getElementById('note-file').innerText = "Ghi chú: Bỏ qua mục này đối với vị trí Đạo diễn, Kỹ thuật âm thanh - ánh sáng và Quay phim";
           document.getElementById('title-kb').innerText = "2. Thời gian nhận được kịch bản ca trực sáng";
-          buildMatrixTable('matrix-file-body', 'fileMatrix', MORNING_PROGRAMS);
-          buildMatrixTable('matrix-kb-body', 'kbMatrix', MORNING_PROGRAMS);
+          buildMatrixTable('matrix-file-head', 'matrix-file-body', 'fileMatrix', MORNING_PROGRAMS, MORNING_SLOTS);
+          buildMatrixTable('matrix-kb-head', 'matrix-kb-body', 'kbMatrix', MORNING_PROGRAMS, MORNING_SLOTS);
         } else if (isNoon) {
           document.getElementById('page2-badge').innerText = "Trang 2.2 / 2 — Ca trực trưa";
           document.getElementById('title-file').innerText = "1. Thời gian nhận được file ca trực trưa";
           document.getElementById('note-file').innerText = "Ghi chú: Bỏ qua mục này đối với vị trí Kỹ thuật âm thanh - ánh sáng và Quay phim";
           document.getElementById('title-kb').innerText = "2. Thời gian nhận được kịch bản ca trực trưa";
-          buildMatrixTable('matrix-file-body', 'fileMatrix', NOON_PROGRAMS);
-          buildMatrixTable('matrix-kb-body', 'kbMatrix', NOON_PROGRAMS);
+          buildMatrixTable('matrix-file-head', 'matrix-file-body', 'fileMatrix', NOON_PROGRAMS, DEFAULT_SLOTS);
+          buildMatrixTable('matrix-kb-head', 'matrix-kb-body', 'kbMatrix', NOON_PROGRAMS, DEFAULT_SLOTS);
         } else {
           document.getElementById('page2-badge').innerText = "Trang 2.4 / 2 — Chương trình Thời sự";
           document.getElementById('title-file').innerText = "1. Thời gian nhận được file chương trình Thời sự";
           document.getElementById('note-file').innerText = "Ghi chú: Bỏ qua mục này đối với vị trí Kỹ thuật âm thanh - ánh sáng và Quay phim";
           document.getElementById('title-kb').innerText = "2. Thời gian nhận được kịch bản chương trình Thời sự";
-          buildMatrixTable('matrix-file-body', 'fileMatrix', THOI_SU_PROGRAMS);
-          buildMatrixTable('matrix-kb-body', 'kbMatrix', THOI_SU_PROGRAMS);
+          buildMatrixTable('matrix-file-head', 'matrix-file-body', 'fileMatrix', THOI_SU_PROGRAMS, DEFAULT_SLOTS);
+          buildMatrixTable('matrix-kb-head', 'matrix-kb-body', 'kbMatrix', THOI_SU_PROGRAMS, DEFAULT_SLOTS);
         }
       } else if (isBanTinDiaPhuong) {
         banTinDiaPhuongSection.classList.remove('hidden');
@@ -1202,7 +1211,10 @@
       const isLateRating = r.rating === 'Mức 1' || r.rating === 'Mức 2';
       const isStaffLate = String(r.roles || '').includes('Đi trễ:');
       const combinedTime = `${r.fileTime || ''} ${r.scriptTime || ''}`;
-      const isCriticalTime = combinedTime.includes('5 - 1 phút') || combinedTime.includes('Sau khi lên sóng');
+      const isCriticalTime = combinedTime.includes('5 - 1 phút') ||
+                             combinedTime.includes('Sau khi lên sóng') ||
+                             combinedTime.includes('05h56 - 06h00') ||
+                             combinedTime.includes('Sau 06h00');
       return isErr || isLateRating || isStaffLate || isCriticalTime;
     }
 
