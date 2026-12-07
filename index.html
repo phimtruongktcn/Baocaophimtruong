@@ -659,6 +659,14 @@
       { header: "Sau 06h00", value: "Sau 06h00" }
     ];
 
+    const NOON_SLOTS = [
+      { header: "10h00 - 10h40", value: "10h00 - 10h40" },
+      { header: "10h41 - 10h50", value: "10h41 - 10h50" },
+      { header: "10h51 - 10h55", value: "10h51 - 10h55" },
+      { header: "10h56 - 11h", value: "10h56 - 11h" },
+      { header: "Sau 11h", value: "Sau 11h" }
+    ];
+
     const DEFAULT_SLOTS = [
       { header: "Trước giờ lên sóng 30 - 20 phút", value: "Trước 30-20 phút" },
       { header: "Trước giờ lên sóng 20 - 10 phút", value: "Trước 20-10 phút" },
@@ -955,8 +963,8 @@
           document.getElementById('title-file').innerText = "1. Thời gian nhận được file ca trực trưa";
           document.getElementById('note-file').innerText = "Ghi chú: Bỏ qua mục này đối với vị trí Kỹ thuật âm thanh - ánh sáng và Quay phim";
           document.getElementById('title-kb').innerText = "2. Thời gian nhận được kịch bản ca trực trưa";
-          buildMatrixTable('matrix-file-head', 'matrix-file-body', 'fileMatrix', NOON_PROGRAMS, DEFAULT_SLOTS);
-          buildMatrixTable('matrix-kb-head', 'matrix-kb-body', 'kbMatrix', NOON_PROGRAMS, DEFAULT_SLOTS);
+          buildMatrixTable('matrix-file-head', 'matrix-file-body', 'fileMatrix', NOON_PROGRAMS, NOON_SLOTS);
+          buildMatrixTable('matrix-kb-head', 'matrix-kb-body', 'kbMatrix', NOON_PROGRAMS, NOON_SLOTS);
         } else {
           document.getElementById('page2-badge').innerText = "Trang 2.4 / 2 — Chương trình Thời sự";
           document.getElementById('title-file').innerText = "1. Thời gian nhận được file chương trình Thời sự";
@@ -1214,7 +1222,9 @@
       const isCriticalTime = combinedTime.includes('5 - 1 phút') ||
                              combinedTime.includes('Sau khi lên sóng') ||
                              combinedTime.includes('05h56 - 06h00') ||
-                             combinedTime.includes('Sau 06h00');
+                             combinedTime.includes('Sau 06h00') ||
+                             combinedTime.includes('10h56 - 11h') ||
+                             combinedTime.includes('Sau 11h');
       return isErr || isLateRating || isStaffLate || isCriticalTime;
     }
 
