@@ -44,6 +44,38 @@
     }
     select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 
+    /* Khung gợi ý sửa báo cáo vừa gửi & Banner chế độ chỉnh sửa */
+    .last-report-banner {
+      background: #eff6ff; border: 1.5px solid #3b82f6; border-radius: 12px;
+      padding: 13px 14px; margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(59, 130, 246, 0.12);
+    }
+    .last-report-banner .info {
+      font-size: 13px; color: #1e3a8a; line-height: 1.45; margin-bottom: 10px;
+    }
+    .btn-edit-last {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: none;
+      background: #2563eb; color: #ffffff; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: 0.15s;
+    }
+    .btn-edit-last:active { background: #1d4ed8; transform: scale(0.99); }
+
+    .editing-mode-bar {
+      background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .editing-mode-bar .edit-text {
+      font-size: 13px; color: #92400e; line-height: 1.35;
+    }
+    .btn-cancel-edit {
+      padding: 7px 10px; border-radius: 7px; border: 1px solid #d97706;
+      background: #ffffff; color: #b45309; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-warning-submit { background: #d97706 !important; color: #ffffff !important; }
+
     /* Nút điền nhanh "Bình thường" */
     .quick-fill-bar {
       display: flex; justify-content: flex-end; margin-bottom: 8px;
@@ -321,6 +353,22 @@
 
   <!-- TAB 1: FORM ĐIỂM DANH -->
   <div id="tab-form" class="container">
+    
+    <!-- KHUNG GỢI Ý SỬA BÁO CÁO VỪA GỬI TRONG NGÀY -->
+    <div id="lastSubmittedBanner" class="last-report-banner hidden">
+      <div class="info" id="lastSubmittedInfo"></div>
+      <button type="button" class="btn-edit-last" onclick="loadLastReportForEdit()">✏️ Chỉnh sửa / Cập nhật sự cố báo cáo này</button>
+    </div>
+
+    <!-- THANH TRẠNG THÁI KHI ĐANG CHỈNH SỬA -->
+    <div id="editingModeBar" class="editing-mode-bar hidden">
+      <div class="edit-text">
+        <b>✏️ ĐANG SỬA BÁO CÁO ĐÃ NỘP</b><br>
+        <span id="editingModeSub">Thay đổi nội dung cần cập nhật rồi bấm Lưu ở Trang 2.</span>
+      </div>
+      <button type="button" class="btn-cancel-edit" onclick="cancelEditMode()">Hủy sửa</button>
+    </div>
+
     <form id="reportForm">
       
       <!-- ================= TRANG 1 ================= -->
@@ -639,6 +687,10 @@
     let cloudPin = localStorage.getItem('thvl_admin_pin') || '1234';
     let lastKnownAlertId = localStorage.getItem('thvl_last_alert_id') || '';
 
+    // Biến theo dõi trạng thái đang chỉnh sửa báo cáo vừa gửi
+    let editingReportId = null;
+    let pendingEditMatrixData = null;
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(registrations) {
         for (let registration of registrations) {
@@ -740,6 +792,199 @@
         }
       }
       return '';
+    }
+
+    // ================= QUẢN LÝ BÁO CÁO VỪA GỬI & CHẾ ĐỘ SỬA =================
+    function saveLastSubmittedReport(reportObj) {
+      const payload = {
+        date: getTodayDateString(),
+        report: reportObj
+      };
+      localStorage.setItem('thvl_last_submitted_report', JSON.stringify(payload));
+      refreshLastSubmittedBanner();
+    }
+
+    function getTodayLastSubmittedReport() {
+      try {
+        const raw = localStorage.getItem('thvl_last_submitted_report');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.date === getTodayDateString() && parsed.report) {
+          return parsed.report;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function refreshLastSubmittedBanner() {
+      const banner = document.getElementById('lastSubmittedBanner');
+      const infoEl = document.getElementById('lastSubmittedInfo');
+      const lastRep = getTodayLastSubmittedReport();
+
+      if (lastRep && !editingReportId) {
+        infoEl.innerHTML = `📌 <b>${lastRep.name}</b> đã gửi báo cáo ca <b>${lastRep.program}</b> (${lastRep.timestamp}). Nếu có phát sinh sự cố hoặc thay đổi, bạn có thể cập nhật lại:`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function applyMatrixSelections(inputName, rawMatrixString) {
+      if (!rawMatrixString) return;
+      const pairs = rawMatrixString.split(' | ');
+      pairs.forEach(pair => {
+        const idx = pair.indexOf(': ');
+        if (idx > -1) {
+          const prog = pair.slice(0, idx).trim();
+          const val = pair.slice(idx + 2).trim();
+          document.querySelectorAll(`input[name="${inputName}"]`).forEach(cb => {
+            if (cb.dataset.prog === prog && cb.value === val) {
+              cb.checked = true;
+            }
+          });
+        }
+      });
+    }
+
+    function loadLastReportForEdit() {
+      const r = getTodayLastSubmittedReport();
+      if (!r) return;
+
+      // Reset form trước khi nạp dữ liệu cũ
+      document.getElementById('reportForm').reset();
+      document.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('selected'));
+      toggleDirectorPanel(false);
+      toggleIssue(false);
+      document.getElementById('roleOtherCheck').checked = false;
+      document.getElementById('roleOtherText').value = '';
+
+      editingReportId = r.id;
+
+      // 1. Tên nhân sự & Giờ vào ca
+      document.getElementById('staffName').value = r.name || '';
+      document.getElementById('shiftTime').value = r.shiftTime || '';
+
+      // 2. Vị trí đảm nhiệm & checklist đi trễ của Đạo diễn
+      const roleStr = String(r.roles || '');
+      const knownRoles = [
+        "Kỹ thuật âm thanh - ánh sáng",
+        "Kỹ thuật vận hành màn hình LED",
+        "Kỹ thuật vận hành phim trường ảo",
+        "Kỹ thuật vận hành máy phát file",
+        "Quay phim"
+      ];
+
+      if (roleStr.includes('Đạo diễn - trưởng ekip')) {
+        const dirCb = document.getElementById('roleDirectorCheck');
+        dirCb.checked = true;
+        toggleDirectorPanel(true);
+
+        const dirMatch = roleStr.match(/Đạo diễn - trưởng ekip \(([^)]+)\)/);
+        if (dirMatch && dirMatch[1] && dirMatch[1].startsWith('Đi trễ:')) {
+          const lateContent = dirMatch[1].replace(/^Đi trễ:\s*/, '');
+          const dashSplit = lateContent.split(' - ');
+          const lateRolesPart = dashSplit[0] || '';
+          const lateNotePart = dashSplit.slice(1).join(' - ');
+
+          document.querySelectorAll('input[name="lateRole"]').forEach(lcb => {
+            if (lateRolesPart.includes(lcb.value)) {
+              lcb.checked = true;
+              toggleLateItemStyle(lcb);
+            }
+          });
+          if (lateNotePart) {
+            document.getElementById('lateNoteText').value = lateNotePart;
+          }
+        }
+      }
+
+      document.querySelectorAll('input[name="role"]').forEach(cb => {
+        if (cb.value !== 'Đạo diễn - trưởng ekip' && roleStr.includes(cb.value)) {
+          cb.checked = true;
+        }
+      });
+
+      // Tách phần vị trí "Khác" nếu có
+      let cleanedRoleStr = roleStr.replace(/Đạo diễn - trưởng ekip \([^)]+\)/g, '');
+      const remainingParts = cleanedRoleStr.split(',').map(s => s.trim()).filter(Boolean);
+      const customRoles = remainingParts.filter(part => !knownRoles.includes(part));
+      if (customRoles.length > 0) {
+        document.getElementById('roleOtherCheck').checked = true;
+        document.getElementById('roleOtherText').value = customRoles.join(', ');
+      }
+
+      // 3. Tình trạng đầu ca & Chi tiết sự cố
+      if (r.status === 'Không ổn định') {
+        const errRadio = document.querySelector('input[name="status"][value="Không ổn định"]');
+        if (errRadio) errRadio.checked = true;
+        toggleIssue(true);
+
+        const rawIssue = String(r.issue || '');
+        const tagMatch = rawIssue.match(/^\[([^\]]+)\]\s*(.*)$/s);
+        if (tagMatch) {
+          const tags = tagMatch[1].split(',').map(t => t.trim());
+          document.querySelectorAll('input[name="issueCat"]').forEach(icb => {
+            if (tags.includes(icb.value)) {
+              icb.checked = true;
+              toggleTagStyle(icb);
+            }
+          });
+          document.getElementById('issueDetail').value = tagMatch[2] || '';
+        } else {
+          document.getElementById('issueDetail').value = rawIssue;
+        }
+      } else {
+        const okRadio = document.querySelector('input[name="status"][value="Ổn định"]');
+        if (okRadio) okRadio.checked = true;
+        toggleIssue(false);
+      }
+
+      // 4. Ca trực tiếp
+      if (FIXED_PROGRAMS.includes(r.program)) {
+        const progRadio = document.querySelector(`input[name="program"][value="${r.program}"]`);
+        if (progRadio) progRadio.checked = true;
+      } else if (r.program) {
+        document.getElementById('progOtherRadio').checked = true;
+        document.getElementById('progOtherText').value = r.program;
+      }
+
+      // 5. Dữ liệu Trang 2 (sẽ được điền khi bấm Tiếp theo sang Trang 2)
+      pendingEditMatrixData = {
+        program: r.program,
+        fileTime: r.fileTime || '',
+        scriptTime: r.scriptTime || '',
+        rating: r.rating || '',
+        finalReport: r.finalReport || ''
+      };
+
+      // Cập nhật giao diện báo đang sửa
+      document.getElementById('lastSubmittedBanner').classList.add('hidden');
+      document.getElementById('editingModeBar').classList.remove('hidden');
+      document.getElementById('editingModeSub').innerText = `Đang sửa ca "${r.program}" của ${r.name}.`;
+      const submitBtn = document.getElementById('btnSubmitReport');
+      submitBtn.innerText = "💾 CẬP NHẬT BÁO CÁO";
+      submitBtn.classList.add('btn-warning-submit');
+
+      backToPage1();
+    }
+
+    function cancelEditMode() {
+      editingReportId = null;
+      pendingEditMatrixData = null;
+      document.getElementById('reportForm').reset();
+      document.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('selected'));
+      toggleDirectorPanel(false);
+      toggleIssue(false);
+      document.getElementById('editingModeBar').classList.add('hidden');
+
+      const submitBtn = document.getElementById('btnSubmitReport');
+      submitBtn.innerText = "GỬI BÁO CÁO";
+      submitBtn.classList.remove('btn-warning-submit');
+
+      const now = new Date();
+      document.getElementById('shiftTime').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      backToPage1();
+      refreshLastSubmittedBanner();
     }
 
     function setFilterToday() {
@@ -847,6 +1092,7 @@
       document.getElementById('shiftTime').value = `${hh}:${mm}`;
       
       document.getElementById('filterDate').value = getTodayDateString();
+      refreshLastSubmittedBanner();
 
       fetchCloudData(false);
       setInterval(() => fetchCloudData(false), 30000);
@@ -973,14 +1219,42 @@
           buildMatrixTable('matrix-file-head', 'matrix-file-body', 'fileMatrix', THOI_SU_PROGRAMS, THOI_SU_SLOTS);
           buildMatrixTable('matrix-kb-head', 'matrix-kb-body', 'kbMatrix', THOI_SU_PROGRAMS, THOI_SU_SLOTS);
         }
+
+        // Nạp lại dữ liệu Trang 2 nếu đang ở chế độ Chỉnh sửa
+        if (pendingEditMatrixData) {
+          applyMatrixSelections('fileMatrix', pendingEditMatrixData.fileTime);
+          applyMatrixSelections('kbMatrix', pendingEditMatrixData.scriptTime);
+          if (pendingEditMatrixData.rating) {
+            const rInput = document.querySelector(`input[name="ratingMatrix"][value="${pendingEditMatrixData.rating}"]`);
+            if (rInput && rInput.parentElement) selectRating(rInput.parentElement);
+          }
+          document.getElementById('finalSummaryMain').value = pendingEditMatrixData.finalReport || '';
+          pendingEditMatrixData = null;
+        }
       } else if (isBanTinDiaPhuong) {
         banTinDiaPhuongSection.classList.remove('hidden');
         document.getElementById('page2-badge').innerText = "Trang 2.3 / 2 — Bản tin địa phương";
         document.getElementById('finalSummaryTinNhanh').setAttribute('required', 'true');
+
+        if (pendingEditMatrixData) {
+          document.getElementById('tnFileTime').value = pendingEditMatrixData.fileTime || '';
+          document.getElementById('tnScriptTime').value = pendingEditMatrixData.scriptTime || '';
+          if (pendingEditMatrixData.rating) {
+            const rInput = document.querySelector(`input[name="ratingTinNhanh"][value="${pendingEditMatrixData.rating}"]`);
+            if (rInput && rInput.parentElement) selectRating(rInput.parentElement);
+          }
+          document.getElementById('finalSummaryTinNhanh').value = pendingEditMatrixData.finalReport || '';
+          pendingEditMatrixData = null;
+        }
       } else {
         otherSection.classList.remove('hidden');
         document.getElementById('page2-badge').innerText = "Trang 2 / 2 — Báo cáo chi tiết ca trực";
         document.getElementById('finalSummaryOther').setAttribute('required', 'true');
+
+        if (pendingEditMatrixData) {
+          document.getElementById('finalSummaryOther').value = pendingEditMatrixData.finalReport || '';
+          pendingEditMatrixData = null;
+        }
       }
 
       window.scrollTo(0, 0);
@@ -1079,6 +1353,14 @@
         }
         cloudReports = cloudReports.filter(r => String(r.id) !== String(reportId));
         localStorage.setItem('thvl_reports', JSON.stringify(cloudReports));
+
+        // Nếu xóa đúng báo cáo đang lưu sửa trên máy thì xóa luôn khỏi localStorage
+        const lastRep = getTodayLastSubmittedReport();
+        if (lastRep && String(lastRep.id) === String(reportId)) {
+          localStorage.removeItem('thvl_last_submitted_report');
+          refreshLastSubmittedBanner();
+        }
+
         renderReports();
       } catch (err) {
         alert('❌ Lỗi kết nối khi xóa dữ liệu, vui lòng thử lại!');
@@ -1119,9 +1401,10 @@
     document.getElementById('reportForm').addEventListener('submit', async function(e) {
       e.preventDefault();
 
+      const isEdit = Boolean(editingReportId);
       const submitBtn = document.getElementById('btnSubmitReport');
       submitBtn.disabled = true;
-      submitBtn.innerText = "⏳ ĐANG GỬI DỮ LIỆU...";
+      submitBtn.innerText = isEdit ? "⏳ ĐANG CẬP NHẬT..." : "⏳ ĐANG GỬI DỮ LIỆU...";
 
       const name = document.getElementById('staffName').value;
       const shiftTime = document.getElementById('shiftTime').value;
@@ -1162,10 +1445,14 @@
       }
 
       const now = new Date();
-      const timestamp = now.toLocaleString('vi-VN');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const timestamp = isEdit
+        ? `${now.toLocaleString('vi-VN')} (Sửa lúc ${hh}:${mm})`
+        : now.toLocaleString('vi-VN');
 
-      const newReport = {
-        id: Date.now(),
+      const reportPayload = {
+        id: isEdit ? editingReportId : Date.now(),
         timestamp,
         name,
         shiftTime,
@@ -1183,34 +1470,56 @@
         if (API_URL && !API_URL.includes("DÁN_URL")) {
           await fetch(API_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "addReport", report: newReport })
+            body: JSON.stringify({
+              action: isEdit ? "updateReport" : "addReport",
+              report: reportPayload
+            })
           });
         }
-        cloudReports.unshift(newReport);
+
+        if (isEdit) {
+          const idx = cloudReports.findIndex(r => String(r.id) === String(editingReportId));
+          if (idx > -1) {
+            cloudReports[idx] = reportPayload;
+          } else {
+            cloudReports.unshift(reportPayload);
+          }
+        } else {
+          cloudReports.unshift(reportPayload);
+        }
         localStorage.setItem('thvl_reports', JSON.stringify(cloudReports));
 
+        // Lưu lại báo cáo mới nhất trên thiết bị này để có thể sửa tiếp nếu cần
+        editingReportId = null;
+        pendingEditMatrixData = null;
+        saveLastSubmittedReport(reportPayload);
+
         if (status === 'Không ổn định') {
-          lastKnownAlertId = String(newReport.id);
+          lastKnownAlertId = String(reportPayload.id);
           localStorage.setItem('thvl_last_alert_id', lastKnownAlertId);
-          triggerEmergencyAlert(newReport);
-          alert('⚠️ ĐÃ GỬI BÁO CÁO SỰ CỐ KHẨN CẤP LÊN HỆ THỐNG!');
+          triggerEmergencyAlert(reportPayload);
+          alert(isEdit
+            ? '⚠️ ĐÃ CẬP NHẬT BÁO CÁO SỰ CỐ KHẨN CẤP LÊN HỆ THỐNG!'
+            : '⚠️ ĐÃ GỬI BÁO CÁO SỰ CỐ KHẨN CẤP LÊN HỆ THỐNG!');
         } else {
-          alert('✅ Hoàn thành và đã đồng bộ báo cáo ca trực!');
+          alert(isEdit
+            ? '✅ Đã cập nhật đè báo cáo ca trực lên hệ thống!'
+            : '✅ Hoàn thành và đã đồng bộ báo cáo ca trực!');
         }
 
         this.reset();
         document.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('selected'));
         toggleDirectorPanel(false);
         toggleIssue(false);
+        document.getElementById('editingModeBar').classList.add('hidden');
         backToPage1();
-        const hh = String(now.getHours()).padStart(2, '0');
-        const mm = String(now.getMinutes()).padStart(2, '0');
         document.getElementById('shiftTime').value = `${hh}:${mm}`;
       } catch (err) {
         alert('❌ Có lỗi mạng khi gửi báo cáo, vui lòng bấm Gửi lại!');
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerText = "GỬI BÁO CÁO";
+        submitBtn.classList.remove('btn-warning-submit');
       }
     });
 
