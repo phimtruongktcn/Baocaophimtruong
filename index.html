@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Trực Tiếp THVL">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link id="appleTouchIcon" rel="apple-touch-icon" href="./logo-thvl.png">
-  <link id="faviconIcon" rel="icon" type="image/png" href="./logo-thvl.png">
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="./app-icon.png">
+  <link id="faviconIcon" rel="icon" type="image/png" href="./app-icon.png">
   <style>
     :root {
       --primary: #0b2447;
@@ -736,28 +736,26 @@
       });
     }
 
-    // Tự động cắt khoảng trống dư của file logo-thvl.png để tạo Apple Touch Icon & Header Logo sắc nét
+    // Xử lý riêng Logo Header (từ logo-thvl.png) và App Icon tràn viền (từ app-icon.png)
     function generateCrispAppIcons() {
-      const img = new Image();
-      img.src = './logo-thvl.png';
-      img.onload = function() {
+      // 1. Cắt gọn viền trắng cho logo nằm trên thanh Header
+      const headerLogo = new Image();
+      headerLogo.src = './logo-thvl.png';
+      headerLogo.onload = function() {
         try {
-          const tempCanvas = document.createElement('canvas');
-          tempCanvas.width = img.width;
-          tempCanvas.height = img.height;
-          const tCtx = tempCanvas.getContext('2d');
-          tCtx.drawImage(img, 0, 0);
+          const c = document.createElement('canvas');
+          c.width = headerLogo.width;
+          c.height = headerLogo.height;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(headerLogo, 0, 0);
 
-          const imgData = tCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height).data;
-          let minX = tempCanvas.width, minY = tempCanvas.height, maxX = 0, maxY = 0;
-          let found = false;
+          const data = ctx.getImageData(0, 0, c.width, c.height).data;
+          let minX = c.width, minY = c.height, maxX = 0, maxY = 0, found = false;
 
-          for (let y = 0; y < tempCanvas.height; y++) {
-            for (let x = 0; x < tempCanvas.width; x++) {
-              const i = (y * tempCanvas.width + x) * 4;
-              const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2], a = imgData[i + 3];
-              // Nhận diện vùng pixel không phải nền trắng tinh hoặc trong suốt
-              if (a > 20 && !(r > 242 && g > 242 && b > 242)) {
+          for (let y = 0; y < c.height; y++) {
+            for (let x = 0; x < c.width; x++) {
+              const i = (y * c.width + x) * 4;
+              if (data[i + 3] > 20 && !(data[i] > 242 && data[i + 1] > 242 && data[i + 2] > 242)) {
                 if (x < minX) minX = x;
                 if (x > maxX) maxX = x;
                 if (y < minY) minY = y;
@@ -766,57 +764,50 @@
               }
             }
           }
-
           if (!found) return;
 
           const pad = 6;
           minX = Math.max(0, minX - pad);
           minY = Math.max(0, minY - pad);
-          maxX = Math.min(tempCanvas.width - 1, maxX + pad);
-          maxY = Math.min(tempCanvas.height - 1, maxY + pad);
+          maxX = Math.min(c.width - 1, maxX + pad);
+          maxY = Math.min(c.height - 1, maxY + pad);
 
-          const cropW = maxX - minX + 1;
-          const cropH = maxY - minY + 1;
-
-          // 1. Cập nhật logo trên thanh Header cho vừa khít, không bị nhỏ do viền trắng
-          const headerCanvas = document.createElement('canvas');
-          headerCanvas.width = cropW;
-          headerCanvas.height = cropH;
-          headerCanvas.getContext('2d').drawImage(tempCanvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+          const out = document.createElement('canvas');
+          out.width = maxX - minX + 1;
+          out.height = maxY - minY + 1;
+          out.getContext('2d').drawImage(c, minX, minY, out.width, out.height, 0, 0, out.width, out.height);
           const headerImg = document.getElementById('headerLogoImg');
-          if (headerImg) headerImg.src = headerCanvas.toDataURL('image/png');
+          if (headerImg) headerImg.src = out.toDataURL('image/png');
+        } catch (e) {}
+      };
 
-          // 2. Tạo Apple Touch Icon chuẩn 512x512 (nền trắng sạch + viền xanh THVL)
-          const iconSize = 512;
-          const iconCanvas = document.createElement('canvas');
-          iconCanvas.width = iconSize;
-          iconCanvas.height = iconSize;
-          const iCtx = iconCanvas.getContext('2d');
+      // 2. Xử lý app-icon.png thành icon vuông tràn viền 512x512 chuẩn iOS/Android
+      const appImg = new Image();
+      appImg.src = './app-icon.png';
+      appImg.onload = function() {
+        try {
+          const size = 512;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
 
-          iCtx.fillStyle = '#ffffff';
-          iCtx.fillRect(0, 0, iconSize, iconSize);
+          // Phủ nền xanh đậm trường quay ở 4 góc để khi iOS/Android bo góc không lộ nền trắng
+          ctx.fillStyle = '#031938';
+          ctx.fillRect(0, 0, size, size);
 
-          // Thanh nhấn màu thương hiệu trên/dưới icon
-          iCtx.fillStyle = '#0b2447';
-          iCtx.fillRect(0, 0, iconSize, 26);
-          iCtx.fillRect(0, iconSize - 26, iconSize, 26);
+          // Phóng nhẹ 112% để phần khung bo góc có sẵn tràn sát mép vuông
+          const scale = 1.12;
+          const drawSize = size * scale;
+          const offset = (size - drawSize) / 2;
+          ctx.drawImage(appImg, offset, offset, drawSize, drawSize);
 
-          const targetW = iconSize * 0.84;
-          const scale = targetW / cropW;
-          const targetH = cropH * scale;
-          const drawX = (iconSize - targetW) / 2;
-          const drawY = (iconSize - targetH) / 2;
-
-          iCtx.drawImage(tempCanvas, minX, minY, cropW, cropH, drawX, drawY, targetW, targetH);
-
-          const iconDataUrl = iconCanvas.toDataURL('image/png');
+          const finalIconUrl = canvas.toDataURL('image/png');
           const appleLink = document.getElementById('appleTouchIcon');
           const favLink = document.getElementById('faviconIcon');
-          if (appleLink) appleLink.href = iconDataUrl;
-          if (favLink) favLink.href = iconDataUrl;
-        } catch (e) {
-          console.warn('Không thể xử lý canvas logo:', e);
-        }
+          if (appleLink) appleLink.href = finalIconUrl;
+          if (favLink) favLink.href = finalIconUrl;
+        } catch (e) {}
       };
     }
 
