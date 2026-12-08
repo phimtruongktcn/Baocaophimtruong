@@ -2,12 +2,16 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Báo Cáo Ca Trực Tiếp - THVL</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0b2447">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Trực Tiếp THVL">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="./logo-thvl.png">
+  <link id="faviconIcon" rel="icon" type="image/png" href="./logo-thvl.png">
   <style>
     :root {
       --primary: #0b2447;
@@ -18,16 +22,40 @@
       --card: #ffffff;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: #1f2937; padding-bottom: 75px; }
+    body { margin: 0; background: var(--bg); color: #1f2937; padding-bottom: calc(75px + env(safe-area-inset-bottom)); }
     
+    /* Header đồng bộ màu thanh trạng thái & có Logo THVL góc trên */
     .header {
       background: linear-gradient(135deg, #0b2447, #19376d);
-      color: white; padding: 18px 16px; text-align: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      color: white;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+      box-shadow: 0 2px 10px rgba(11, 36, 71, 0.25);
       position: sticky; top: 0; z-index: 100;
     }
-    .header h1 { margin: 0; font-size: 18px; letter-spacing: 0.5px; text-transform: uppercase; }
-    .header p { margin: 4px 0 0; font-size: 12px; opacity: 0.85; }
+    .header-inner {
+      max-width: 600px; margin: 0 auto;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .header-logo-box {
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 4px 7px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      flex-shrink: 0;
+      height: 38px;
+    }
+    .header-logo-box img {
+      height: 28px; width: auto; display: block; object-fit: contain;
+    }
+    .header-titles {
+      text-align: left; flex: 1; min-width: 0;
+    }
+    .header h1 {
+      margin: 0; font-size: 16.5px; letter-spacing: 0.4px;
+      text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .header p { margin: 2px 0 0; font-size: 12px; opacity: 0.88; }
 
     .container { max-width: 600px; margin: 0 auto; padding: 14px; }
     .card {
@@ -307,7 +335,9 @@
     }
 
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 62px;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: calc(62px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
       background: white; display: flex; border-top: 1px solid #e5e7eb;
       box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 100;
     }
@@ -347,8 +377,15 @@
 <body>
 
   <div class="header">
-    <h1>Báo Cáo Ca Trực Tiếp</h1>
-    <p>Ekip Trực tiếp phim trường - THVL</p>
+    <div class="header-inner">
+      <div class="header-logo-box">
+        <img id="headerLogoImg" src="./logo-thvl.png" alt="THVL" onerror="this.parentElement.style.display='none'">
+      </div>
+      <div class="header-titles">
+        <h1>Báo Cáo Ca Trực Tiếp</h1>
+        <p>Ekip Trực tiếp phim trường - THVL</p>
+      </div>
+    </div>
   </div>
 
   <!-- TAB 1: FORM ĐIỂM DANH -->
@@ -699,6 +736,90 @@
       });
     }
 
+    // Tự động cắt khoảng trống dư của file logo-thvl.png để tạo Apple Touch Icon & Header Logo sắc nét
+    function generateCrispAppIcons() {
+      const img = new Image();
+      img.src = './logo-thvl.png';
+      img.onload = function() {
+        try {
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = img.width;
+          tempCanvas.height = img.height;
+          const tCtx = tempCanvas.getContext('2d');
+          tCtx.drawImage(img, 0, 0);
+
+          const imgData = tCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height).data;
+          let minX = tempCanvas.width, minY = tempCanvas.height, maxX = 0, maxY = 0;
+          let found = false;
+
+          for (let y = 0; y < tempCanvas.height; y++) {
+            for (let x = 0; x < tempCanvas.width; x++) {
+              const i = (y * tempCanvas.width + x) * 4;
+              const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2], a = imgData[i + 3];
+              // Nhận diện vùng pixel không phải nền trắng tinh hoặc trong suốt
+              if (a > 20 && !(r > 242 && g > 242 && b > 242)) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+                found = true;
+              }
+            }
+          }
+
+          if (!found) return;
+
+          const pad = 6;
+          minX = Math.max(0, minX - pad);
+          minY = Math.max(0, minY - pad);
+          maxX = Math.min(tempCanvas.width - 1, maxX + pad);
+          maxY = Math.min(tempCanvas.height - 1, maxY + pad);
+
+          const cropW = maxX - minX + 1;
+          const cropH = maxY - minY + 1;
+
+          // 1. Cập nhật logo trên thanh Header cho vừa khít, không bị nhỏ do viền trắng
+          const headerCanvas = document.createElement('canvas');
+          headerCanvas.width = cropW;
+          headerCanvas.height = cropH;
+          headerCanvas.getContext('2d').drawImage(tempCanvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+          const headerImg = document.getElementById('headerLogoImg');
+          if (headerImg) headerImg.src = headerCanvas.toDataURL('image/png');
+
+          // 2. Tạo Apple Touch Icon chuẩn 512x512 (nền trắng sạch + viền xanh THVL)
+          const iconSize = 512;
+          const iconCanvas = document.createElement('canvas');
+          iconCanvas.width = iconSize;
+          iconCanvas.height = iconSize;
+          const iCtx = iconCanvas.getContext('2d');
+
+          iCtx.fillStyle = '#ffffff';
+          iCtx.fillRect(0, 0, iconSize, iconSize);
+
+          // Thanh nhấn màu thương hiệu trên/dưới icon
+          iCtx.fillStyle = '#0b2447';
+          iCtx.fillRect(0, 0, iconSize, 26);
+          iCtx.fillRect(0, iconSize - 26, iconSize, 26);
+
+          const targetW = iconSize * 0.84;
+          const scale = targetW / cropW;
+          const targetH = cropH * scale;
+          const drawX = (iconSize - targetW) / 2;
+          const drawY = (iconSize - targetH) / 2;
+
+          iCtx.drawImage(tempCanvas, minX, minY, cropW, cropH, drawX, drawY, targetW, targetH);
+
+          const iconDataUrl = iconCanvas.toDataURL('image/png');
+          const appleLink = document.getElementById('appleTouchIcon');
+          const favLink = document.getElementById('faviconIcon');
+          if (appleLink) appleLink.href = iconDataUrl;
+          if (favLink) favLink.href = iconDataUrl;
+        } catch (e) {
+          console.warn('Không thể xử lý canvas logo:', e);
+        }
+      };
+    }
+
     const MORNING_PROGRAMS = ["Chào buổi sáng", "Nhịp sống thể thao", "Người đưa tin 24H trong nước", "Người đưa tin 24H quốc tế"];
     const NOON_PROGRAMS = ["Bản tin trưa", "Người đưa tin 24H trong nước", "Tin thể thao", "Người đưa tin 24H quốc tế"];
     const THOI_SU_PROGRAMS = ["Tin trong nước", "Tin quốc tế"];
@@ -850,7 +971,6 @@
       const r = getTodayLastSubmittedReport();
       if (!r) return;
 
-      // Reset form trước khi nạp dữ liệu cũ
       document.getElementById('reportForm').reset();
       document.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('selected'));
       toggleDirectorPanel(false);
@@ -860,11 +980,9 @@
 
       editingReportId = r.id;
 
-      // 1. Tên nhân sự & Giờ vào ca
       document.getElementById('staffName').value = r.name || '';
       document.getElementById('shiftTime').value = r.shiftTime || '';
 
-      // 2. Vị trí đảm nhiệm & checklist đi trễ của Đạo diễn
       const roleStr = String(r.roles || '');
       const knownRoles = [
         "Kỹ thuật âm thanh - ánh sáng",
@@ -904,7 +1022,6 @@
         }
       });
 
-      // Tách phần vị trí "Khác" nếu có
       let cleanedRoleStr = roleStr.replace(/Đạo diễn - trưởng ekip \([^)]+\)/g, '');
       const remainingParts = cleanedRoleStr.split(',').map(s => s.trim()).filter(Boolean);
       const customRoles = remainingParts.filter(part => !knownRoles.includes(part));
@@ -913,7 +1030,6 @@
         document.getElementById('roleOtherText').value = customRoles.join(', ');
       }
 
-      // 3. Tình trạng đầu ca & Chi tiết sự cố
       if (r.status === 'Không ổn định') {
         const errRadio = document.querySelector('input[name="status"][value="Không ổn định"]');
         if (errRadio) errRadio.checked = true;
@@ -939,7 +1055,6 @@
         toggleIssue(false);
       }
 
-      // 4. Ca trực tiếp
       if (FIXED_PROGRAMS.includes(r.program)) {
         const progRadio = document.querySelector(`input[name="program"][value="${r.program}"]`);
         if (progRadio) progRadio.checked = true;
@@ -948,7 +1063,6 @@
         document.getElementById('progOtherText').value = r.program;
       }
 
-      // 5. Dữ liệu Trang 2 (sẽ được điền khi bấm Tiếp theo sang Trang 2)
       pendingEditMatrixData = {
         program: r.program,
         fileTime: r.fileTime || '',
@@ -957,7 +1071,6 @@
         finalReport: r.finalReport || ''
       };
 
-      // Cập nhật giao diện báo đang sửa
       document.getElementById('lastSubmittedBanner').classList.add('hidden');
       document.getElementById('editingModeBar').classList.remove('hidden');
       document.getElementById('editingModeSub').innerText = `Đang sửa ca "${r.program}" của ${r.name}.`;
@@ -1086,6 +1199,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      generateCrispAppIcons();
+
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
@@ -1220,7 +1335,6 @@
           buildMatrixTable('matrix-kb-head', 'matrix-kb-body', 'kbMatrix', THOI_SU_PROGRAMS, THOI_SU_SLOTS);
         }
 
-        // Nạp lại dữ liệu Trang 2 nếu đang ở chế độ Chỉnh sửa
         if (pendingEditMatrixData) {
           applyMatrixSelections('fileMatrix', pendingEditMatrixData.fileTime);
           applyMatrixSelections('kbMatrix', pendingEditMatrixData.scriptTime);
@@ -1354,7 +1468,6 @@
         cloudReports = cloudReports.filter(r => String(r.id) !== String(reportId));
         localStorage.setItem('thvl_reports', JSON.stringify(cloudReports));
 
-        // Nếu xóa đúng báo cáo đang lưu sửa trên máy thì xóa luôn khỏi localStorage
         const lastRep = getTodayLastSubmittedReport();
         if (lastRep && String(lastRep.id) === String(reportId)) {
           localStorage.removeItem('thvl_last_submitted_report');
@@ -1489,7 +1602,6 @@
         }
         localStorage.setItem('thvl_reports', JSON.stringify(cloudReports));
 
-        // Lưu lại báo cáo mới nhất trên thiết bị này để có thể sửa tiếp nếu cần
         editingReportId = null;
         pendingEditMatrixData = null;
         saveLastSubmittedReport(reportPayload);
